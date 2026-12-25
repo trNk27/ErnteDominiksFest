@@ -118,7 +118,9 @@ function apply(c,m){ drop(c); c.lamps=m.lamps; for(const [k,o] of [['solid',0],[
 function mask(c,v){ const x=c.cx+16,z=c.cz+16; if(x>=0&&z>=0&&x<32&&z<32){ maskData[z*32+x]=v; U.uMask.value.needsUpdate=true; } }
 // Eine Aenderung: eigener Chunk sofort, Nachbarn an der Kante auch, Lichtquellen strahlen weiter
 function edited(x,y,z,n,old){ for(const w of workers) w.postMessage({t:'set',x,y,z,n}); const cx=x>>4,cz=z>>4,lx=x&15,lz=z&15; const L=Math.max(BLOCKS[n].light||0,BLOCKS[old].light||0);
-  for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){ const dx=a<0?lx+1:a>0?16-lx:0, dz=b<0?lz+1:b>0?16-lz:0, d=dx+dz; if(!a&&!b||dx<=1&&dz<=1) touch(cx+a,cz+b,2); else if(d<L||d<8&&!L) touch(cx+a,cz+b,1); } }
+  for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){ const dx=a<0?lx+1:a>0?16-lx:0, dz=b<0?lz+1:b>0?16-lz:0, d=dx+dz; if(!a&&!b||dx<=1&&dz<=1) touch(cx+a,cz+b,2); else if(d<L||d<8&&!L) touch(cx+a,cz+b,1); }
+  if(!soon){ soon=true; queueMicrotask(()=>{ soon=false; urgent(); }); } }
+let soon=false; const urgent=()=>{ for(const [k,p] of dirty) if(p>1){ dirty.delete(k); const c=chunks.get(k); if(c) ask(c,true); } };
 function touch(cx,cz,p){ const k=key(cx,cz); if(chunks.has(k)) dirty.set(k,Math.max(p,dirty.get(k)||0)); }
 function ask(c,urgent){ const v=++ver, m={t:'mesh',gen,cx:c.cx,cz:c.cz,v,fancy:G.gfx.fancy}; if(urgent) c.urgent=1; c.asked++;
   if(workers.length){ let w=workers[0]; for(const q of workers) if(q.busy<w.busy) w=q; w.busy++; w.postMessage(m); } else{ const t=performance.now(); got({busy:1},{...m,...meshChunk(G.world,c.cx,c.cz,m.fancy)}); stats.meshMs=performance.now()-t; } }
