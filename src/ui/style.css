@@ -175,3 +175,5 @@ html.ruhig *,html.ruhig *:before,html.ruhig *:after{animation-duration:.01s!impo
 @media (max-width:760px){#title{grid-template-rows:auto auto;align-content:safe center;align-items:start;gap:14px}.clock .left{white-space:nowrap}}
 @media (max-width:760px) and (max-height:640px){.logo h1{font-size:30px;-webkit-text-stroke-width:6px}.logo h1 span{display:inline}.sonne{display:none}}
 .kleid{justify-self:start;font-size:13.5px;margin-top:6px;padding:2px 0!important;min-height:0!important}
+.hs .q{left:auto;right:4px;top:4px;bottom:auto}.slot .q{left:auto;right:3px;top:3px}
+#marks{z-index:-1}
