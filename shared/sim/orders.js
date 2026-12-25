@@ -8,7 +8,7 @@
         guestLeft{oid,nm}                            verstimmt gegangen
    C->S serve{oid,item,q,rid} -> re{sum,tip,xp,done,give?}   menu{id,on}  Gericht auf/von der Karte
    API fuer fest.js: party(null | {gap,patience})  Akkord unabhaengig von der Tageszeit */
-import {PRICES,QUAL,ORDER_MUL,dishXp,can} from '../data/economy.js';
+import {PRICES,QUAL,ORDER_MUL,TEAMXP,dishXp,can} from '../data/economy.js';
 import {RECIPES,recipeOf} from '../data/recipes.js';
 import {ITEMS} from '../data/items.js';
 import {ask,near} from './ask.js';
@@ -38,7 +38,7 @@ export function guestPos(poi,g,time){                                     // -> 
   for(let i=1;i<p.length;i++){ const a=p[i-1],b=p[i],l=seg(a,b); if(d<l){ const f=d/l; return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,z:a.z+(b.z-a.z)*f,yaw:Math.atan2(a.x-b.x,a.z-b.z),walk:true}; } d-=l; }
   return g.st==='out'?{...p[p.length-1],yaw:0,walk:false}:face;
 }
-export const comboBonus=c=>Math.min(.5,Math.max(0,c-1)*.05);
+export const comboBonus=c=>Math.min(.4,Math.max(0,c-1)*.04);
 export default ()=>({name:'orders',l:[],seq:1,next:6,combo:0,menu:new Set(),off:new Set(),served:0,fest:null,touched:false,syncT:0,
   init(sim){ this.sim=sim; sim.listen('cooked',({id})=>{ if(ITEMS[id]?.dish&&id!=='feast'&&!this.menu.has(id)){ this.menu.add(id); this.touch(); } }); },
   touch(){ this.touched=true; },
@@ -93,9 +93,9 @@ export default ()=>({name:'orders',l:[],seq:1,next:6,combo:0,menu:new Set(),off:
       if(q<g.q) return `${g.nm} nimmt nur Gerichte ab ${g.q} Sternen`;
       w[1]=1; const done=g.want.every(w=>w[1]), k=KINDS[g.k], frac=g.pat/g.max;
       if(done){ this.combo++; this.served++; }
-      const speed=1+.3*Math.max(0,(frac-.3)/.7), base=PRICES[item]*QUAL[q]*ORDER_MUL*(item===e.dish?2:1)*k.pay;
-      const sum=Math.round(base*speed*(1+comboBonus(this.combo))), tip=done?Math.round(base*g.want.length*(q-1)*.12*(1+.25*e.up('glas'))):0;
-      const xp=Math.round(dishXp(item)*k.xp*(.7+.3*q)*(1+comboBonus(this.combo))); let give;
+      const speed=.3*Math.max(0,(frac-.3)/.7), base=PRICES[item]*QUAL[q]*ORDER_MUL*(item===e.dish?2:1)*k.pay;
+      const sum=Math.round(base*(1+speed+comboBonus(this.combo))), tip=done?Math.round(base*g.want.length*(q-1)*.12*(1+.25*e.up('glas'))):0;
+      const xp=Math.round(dishXp(item)*k.xp*(.7+.3*q)*TEAMXP[Math.min(4,this.sim.players.size)]); let give;
       e.earn(sum+tip,p.pid); e.addXp(xp);
       if(done){ this.go(g,true); if(g.k==='vip') give=[GIFTS[Math.floor(Math.random()*GIFTS.length)]]; }
       const m={oid,pid:p.pid,id:item,q,sum,tip,xp,combo:this.combo,done,k:g.k};

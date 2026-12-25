@@ -35,9 +35,9 @@ test('Kauf: Geld nur einmal, rid wirkt einmal, zu weit weg',()=>{
 });
 test('Verkauf: nur Bekanntes, Güte zählt, Tagesgericht doppelt',()=>{
   const r=rig(); r.at(1,r.sim.world.poi.manni); const e=r.sim.sys.economy; e.dish='salad';
-  assert.equal(r.ask(1,{t:'sell',l:[['compote',2,3]]}).sum,32); assert.equal(r.ask(1,{t:'sell',l:[['salad',1,1]]}).sum,18);
+  assert.equal(r.ask(1,{t:'sell',l:[['compote',2,3]]}).sum,28); assert.equal(r.ask(1,{t:'sell',l:[['salad',1,1]]}).sum,18);
   for(const l of [[['domin',-1]],[['dirt',1]],[['compote',1,9]],[['compote',1.5,1]],[['toString',1]],[null],'x',[]]) assert.equal(r.ask(1,{t:'sell',l}).ok,false,JSON.stringify(l));
-  assert.equal(e.money,50);
+  assert.equal(e.money,46);
 });
 test('Nachfragen nach Abbruch: beantwortet oder endgültig verworfen',()=>{
   const r=rig(); r.at(1,r.sim.world.poi.manni); r.sim.sys.economy.earn(50);

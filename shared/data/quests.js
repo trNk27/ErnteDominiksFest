@@ -24,7 +24,7 @@ export const CHAPTERS=[
   {id:'b3',key:'place:farm',n:4,txt:'Hacke 4 Felder Ackerboden',how:{m:'Nimm die Hacke in die Hand und drück die rechte Maustaste auf Gras. In der Nähe von Wasser wächst alles schneller.',t:'Nimm die Hacke in die Hand, schau auf Gras und tippe auf „Hacken“.'},to:'field',xp:8},
   {id:'b4',key:'plant:*',n:4,txt:'Säe 4 Samen aus',how:'Samen gibt es bei Manni. Nimm sie in die Hand und benutze sie auf dem Ackerboden.',to:'manni',xp:8,give:[['s_wheat',4]]},
   {id:'b5',key:'craft:oven',n:1,txt:'Baue einen Backofen',how:'8 Steine und 2 Kohle an der Werkbank. Stell ihn neben den Kochtopf.',to:'bench',xp:10},
-  {id:'b6',key:'cook:*',n:8,txt:'Koche 8 Gerichte',how:'Triff im richtigen Moment: Drei Sterne zahlen doppelt.',to:'pot',xp:10},
+  {id:'b6',key:'cook:*',n:8,txt:'Koche 8 Gerichte',how:'Triff im richtigen Moment: Drei Sterne zahlen fast das Doppelte.',to:'pot',xp:10},
   {id:'b7',key:'cook:bread',n:1,txt:'Backe ein Brot',how:'3 Weizen im Backofen.',to:'oven',xp:10},
   {id:'b8',key:'craft:bed',n:1,txt:'Baue ein Bett',how:'3 Bretter und 3 Schnüre. Schnur gibt es von Schilf am Wasser und von Bennis. Liegen alle im Bett, ist sofort Morgen.',to:'bench',xp:10},
   {id:'b9',key:'serve:*',n:15,txt:'Bediene insgesamt 15 Gäste',how:'An der Theke stellst du ein, welche Gerichte auf der Karte stehen.',to:'guest',xp:20,money:40}]},
@@ -61,7 +61,7 @@ export const CHAPTERS=[
   {id:'f6',key:'biome:glut',n:1,txt:'Reist in die Glutlande',how:'Ein Eisbecher schützt vor der Hitze.',to:'region:glut',xp:80},
   {id:'f7',key:'kill:boss_ash',n:1,txt:'Besiegt den Glut-Coach',how:'Er trainiert mitten in den Glutlanden.',to:'boss:boss_ash',xp:120,money:600}]},
  {nm:'Der Pagodengarten',steps:[
-  {id:'g1',key:'level',n:7,txt:'Erreicht Stufe 7',how:'Volle Serien bringen bis zu 50 % mehr.',to:'guest',money:400},
+  {id:'g1',key:'level',n:7,txt:'Erreicht Stufe 7',how:'Volle Serien bringen bis zu 40 % mehr.',to:'guest',money:400},
   {id:'g2',key:'mine:domin',n:3,txt:'Baue 3 Dominit ab',how:'Nur eine Eisenspitzhacke bekommt es aus dem Fels.',to:'region:glut',xp:80},
   {id:'g3',key:'learn:lsd',n:1,txt:'Findet den Schrein der Pagode',how:'Ganz oben in der Pagode wartet ein geheimes Rezept.',to:'shrine',xp:150},
   {id:'g4',key:'craft:sword_d',n:1,txt:'Schmiede eine Dominit-Klinge',how:'3 Dominit und 1 Goldbarren an der Werkbank.',to:'bench',xp:100},

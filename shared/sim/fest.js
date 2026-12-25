@@ -18,7 +18,7 @@ export default ()=>({name:'fest',st:'off',votes:new Set(),t:0,act:0,mood:60,scor
   feel(d){ this.mood=Math.max(0,Math.min(100,this.mood+d)); },
   why(){ const {sim}=this; return sim.sys.economy.level<10?'Das Fest gibt es ab Stufe 10':sim.day<this.retry?'Morgen könnt ihr es wieder versuchen':sim.dayT>=.5?'Das Fest beginnt am Vormittag. Kommt morgen wieder':''; },
   pub(){ this.sim.broadcast({t:'fest',...this.state()}); },
-  begin(){ const {sim}=this; this.st='run'; this.votes.clear(); this.t=0; this.act=0; this.wave=20; this.score=0; this.king=false; this.stats={}; this.lying=new Set(); this.mood=sim.sys.economy.up('musik')?80:60;
+  begin(){ const {sim}=this; this.st='run'; this.votes.clear(); this.t=0; this.act=0; this.wave=20; this.score=0; this.king=false; this.stats={}; this.lying=new Set(); this.mood=60+10*sim.sys.economy.up('musik');
     for(const pid of sim.players.keys()) this.stat(pid); this.day0=(sim.day-1)*DAYLEN; sim.time=this.day0+FROM*DAYLEN; sim.syncTime();
     sim.sys.orders.party({gap:9,patience:75}); this.pub(); sim.emit('fest',{start:true}); },
   end(won){ const {sim}=this; this.st=won?'won':'lost'; sim.sys.orders.party(null); sim.sys.mobs.clearFest?.(); this.score=Math.round(this.score+(won?this.mood*20:0));
