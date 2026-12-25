@@ -116,6 +116,12 @@ export const ITEMS={
  boat:{ic:'🛶',nm:'Boot',vehicle:'boat'},
  glider:{ic:'🪂',nm:'Gleitschirm',vehicle:'glider'},
  truck:{ic:'🚚',nm:'Monstertruck',vehicle:'truck'},
+ // --- Werkzeug und Technik (Kampf)
+ hammer:{ic:'🔨',nm:'Fleischklopfer',dmg:11,kb:7,tier:2},
+ grapple:{ic:'🪝',nm:'Enterhaken',grapple:1},
+ magnet:{ic:'🧲',nm:'Magnet',magnet:7},
+ bait:{ic:'🍡',nm:'Lockspieß',bait:1,sp:13},
+ turret:{ic:'🏀',nm:'Ballmaschine',block:'turret'},
 };
 
 export const BUFFS={
