@@ -20,6 +20,7 @@ export default ()=>({name:'mobs',
   init(sim){ this.sim=sim; this.w=sim.world; this.m=new Map(); this.next=1; this.shots=new Map(); this.zones=[]; this.waves=[]; this.baits=[]; this.turrets=new Map(); this.guardT=new Map(); this.defeated=new Set();
     this.lights=new Lights(this.w); this.netT=0; this.spT=2; this.bossT=0; this.now=0; this.dt=.05;
     sim.listen('block',({x,y,z,n,old})=>{ const k=x+','+y+','+z; if(BLOCKS[n].id==='turret') this.turrets.set(k,{x,y,z,cd:1}); else if(BLOCKS[old].id==='turret') this.turrets.delete(k); });
+    sim.listen('slept',()=>this.morning());
     sim.listen('dawn',()=>{ for(const m of this.m.values()) if(!m.fest&&!m.boss&&!m.cfg.peaceful&&!m.cfg.biome&&!m.guard&&!m.owner&&!this.regional(m)) m.dawn=true; }); },
   // ---- Bestand
   get level(){ return this.sim.sys.economy?.level||1; },
@@ -39,7 +40,9 @@ export default ()=>({name:'mobs',
     const pool=[['benni',8],['dribbler',4],n>1&&['spider',4],n>1&&['boomer',2.5],n>2&&['shielder',3],n>2&&['cursed',2.5],n>3&&['frosty',2.5],n>3&&['mole',2],n>4&&['blaze',2.5],n>4&&['ref',1.5],n>4&&['slime',2],n>5&&['mummy',3],n>3&&['center',1+n*.2]].filter(Boolean);
     let k=0; for(let i=0;i<c;i++){ const a=Math.random()*6.283,r=R(24,34); if(this.spawn(i===0&&n%3===0?'center':pick(pool),x+Math.cos(a)*r,z+Math.sin(a)*r,{fest:1,angry:99,force:1,elite:Math.random()<.04*n})) k++; } return k; },
   festLeft(){ let n=0; for(const m of this.m.values()) if(m.fest) n++; return n; },
-  clearFest(){ for(const m of [...this.m.values()]) if(m.fest) this.kill(m,{quiet:true}); },
+  clearFest(){ for(const m of [...this.m.values()]) if(m.kind==='king') this.lose(m); else if(m.fest) this.kill(m,{quiet:true}); },
+  // Boss zieht ab, ohne besiegt zu sein.
+  lose(b){ for(const a of [...this.m.values()]) if(a.owner===b.id) this.kill(a,{quiet:true}); this.zones.length=this.waves.length=0; this.kill(b,{quiet:true}); this.sim.broadcast({t:'boss',id:b.id,kind:b.kind,nm:b.cfg.nm,hp:0,max:b.max,phase:b.phase,gone:1}); },
   morning(){ for(const m of [...this.m.values()]) if(!m.cfg.peaceful&&!m.boss&&!m.guard&&!m.fest) this.kill(m,{quiet:true}); this.zones.length=0; },
   // ---- Werkzeuge fuer Verhalten
   dmg(m){ return m.cfg.dmg*(1+.03*Math.min(this.sim.day-1,12))*(m.elite?1.4:1)*(m.rage>0?1.2:1)*(m.enraged?1.5:1); },
@@ -191,7 +194,7 @@ export default ()=>({name:'mobs',
       if(!b) continue; t.cd=1.5; const T=clamp(bd/15,.15,.9),[vx,vy,vz]=lob('turret',b.x+b.vx*T-t.x-.5,b.y+b.h*.6-t.y-1.4,b.z+b.vz*T-t.z-.5,T); this.shoot('turret',t.x+.5,t.y+1.4,t.z+.5,vx,vy,vz,{pid:-1,dmg:4}); } },
   // ---- Nachschub
   spawner(dt,ps){
-    if((this.spT-=dt)>0) return; this.spT=1; const {sim,w}=this, night=sim.night, d=sim.day, lv=this.level, blood=sim.blood&&night, busy=this.bossAlive();
+    if((this.spT-=dt)>0) return; this.spT=1; if(this.sim.sys.fest?.running) return; const {sim,w}=this, night=sim.night, d=sim.day, lv=this.level, blood=sim.blood&&night, busy=this.bossAlive();
     for(const g of w.poi.guards){ const id=g.x+','+g.y+','+g.z; if((this.guardT.get(id)||0)>this.now) continue; const p=ps.find(p=>H(p.x-g.x,p.z-g.z)<46); if(!p) continue; let has=false; for(const m of this.m.values()) if(m.guard===id) has=true; if(has||ps.some(p=>H(p.x-g.x,p.y-g.y,p.z-g.z)<5&&this.guardT.has(id))) continue; this.spawn('guard',g.x,g.z,{y:g.y,guard:id,force:1}); }
     for(const p of ps){ if(p.state==='dead') continue; let foes=0,beasts=0; const mates=ps.filter(q=>q!==p&&H(q.x-p.x,q.z-p.z)<50).length;
       for(const m of this.m.values()) if(H(m.x-p.x,m.z-p.z)<62){ if(m.cfg.peaceful) beasts++; else if(m.wild) foes++; }

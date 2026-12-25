@@ -73,7 +73,7 @@ function* change(S,b){ b.immune=true; b.st=ST.cheer; b.fx=b.fz=0; S.zones.length
 // Laeuft nur, wenn gerade keine Folge aktiv ist; jobs (verzoegerte Einschlaege) laufen immer, siehe mobs.js.
 export function tickBoss(S,b,dt){
   const def=BOSS[b.kind], l=foes(S,b);
-  if(!l.length){ b.idle=(b.idle||0)+dt; if(b.idle>14){ S.sim.broadcast({t:'boss',id:b.id,kind:b.kind,nm:b.cfg.nm,hp:Math.ceil(b.hp),max:b.max,phase:b.phase,gone:1}); for(const a of [...S.m.values()]) if(a.owner===b.id) S.kill(a,{quiet:true}); S.kill(b,{quiet:true}); S.sim.emit('bossLost',{kind:b.kind}); } else S.wander(b,dt); return; } b.idle=0;
+  if(!l.length){ b.idle=(b.idle||0)+dt; if(b.idle>14){ S.lose(b); S.sim.emit('bossLost',{kind:b.kind}); } else S.wander(b,dt); return; } b.idle=0;
   if(b.immune&&(S.now>b.jarT||![...S.m.values()].some(m=>m.kind==='jar'&&m.owner===b.id))){ b.immune=false; b.act=tired(S,b,3); b.wait=0; S.say(b,'break'); return; }
   const next=def.ph[b.phase-1]; if(next&&b.hp/b.max<=next){ b.phase++; b.act=change(S,b); b.wait=0; return; }
   if(!b.enraged&&S.now-b.born>240){ b.enraged=true; b.rage=1e9; S.say(b,'enrage'); }

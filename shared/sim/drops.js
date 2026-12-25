@@ -30,7 +30,7 @@ export default ()=>({name:'drops',
     const {sim}=this, up=sim.world.get(x,y+1,z);
     if(!solidN(n)&&BLOCKS[up].cross&&BLOCKS[n].id!=='farm'){ sim.setBlock(x,y+1,z,0); this.yield(up,x,y+1,z,sim.players.get(pid)); }
     for(const d of this.m.values()) if(d.rest&&Math.abs(d.x-x-.5)<1&&Math.abs(d.z-z-.5)<1) d.rest=false;
-    if(pid==null||n!==0||BLOCKS[old].fluid) return;
+    if(this.mute||pid==null||n!==0||BLOCKS[old].fluid) return;
     this.yield(old,x,y,z,sim.players.get(pid));
   },
   yield(old,x,y,z,p){

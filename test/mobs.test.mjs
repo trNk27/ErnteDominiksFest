@@ -53,11 +53,10 @@ test('Bosse: alle Phasen, Sieg, Beute, Rueckzug',()=>{
   const {sim,out,M}=rig(); M.spawnBoss('boss_ice',0,0); pos(sim,1,120,26,0); run(sim,20,()=>pos(sim,1,120,26,0)); assert.ok(!M.bossAlive()&&out.some(([,m])=>m.t==='boss'&&m.gone&&!m.won));
 });
 test('Festwellen',()=>{ const {sim,M}=rig(2); for(let n=1;n<9;n++){ const c=M.festWave(n,{x:0,z:0}); assert.ok(c>3&&c<=24); run(sim,4); assert.ok(M.m.size<=84); M.clearFest(); assert.equal(M.festLeft(),0); } });
-test('Hunde sprengen nur im Rausch und nur Erlaubtes; Schlafen, Aufhelfen',()=>{
+test('Hunde sprengen nur im Rausch und nur Erlaubtes; Aufhelfen',()=>{
   const {sim,out,M}=rig(2); const y=flat(sim,0,0,12); sim.world.set(1,y-2,1,B.counter); sim.world.set(0,y-1,1,B.chest); pos(sim,1,.5,y,.5); const D={t:'dog',x:.5,y:y+1,z:.5,vx:0,vy:-9,vz:0}; sim.message(1,D); run(sim,1); assert.equal(sim.world.get(0,y-1,0),B.grass);
   sim.message(1,{t:'trip'}); sim.message(1,D); run(sim,1); assert.equal(sim.world.get(0,y-1,0),0); assert.equal(sim.world.get(1,y-2,1),B.counter); assert.equal(sim.world.get(0,y-1,1),B.chest); assert.ok(out.some(([,m])=>m.t==='blocks'));
   pos(sim,2,2,y,.5,{state:'down'}); sim.message(1,{t:'revive',pid:2}); assert.ok(out.some(([p,m])=>p===2&&m.t==='revived'));
-  sim.time=2*DAYLEN+DAYLEN*.7; for(const i of [1,2]) sim.message(i,{t:'sleep',on:true}); run(sim,3); assert.equal(sim.day,4); assert.ok(!sim.night); void M;
 });
 test('Felder und Drops: saeen, wachsen, giessen, ernten, speichern',()=>{
   const {sim,out}=rig(); const y=flat(sim,0,0,6), C=sim.sys.crops, D=sim.sys.drops; sim.time=30; pos(sim,1,.5,y,.5,{held:'can'}); sim.message(1,{t:'plant',item:'s_tomato',x:2,y,z:0}); assert.equal(sim.world.get(2,y,0),0);

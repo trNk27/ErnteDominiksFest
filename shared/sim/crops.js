@@ -22,7 +22,7 @@ export default ()=>({name:'crops',
   harvest(p,x,y,z){
     const {sim}=this,w=sim.world,n=w.get(x,y,z),b=BLOCKS[n]; if(!b.ripe) return 0;
     const own=w.get(x,y-1,z)===B.farm&&B[b.id+'0'], luck=p?.luck?1:0;
-    const c=(own?2:1)+(Math.random()<.45+luck*.4?1:0)+luck; sim.setBlock(x,y,z,own||0);
+    const c=(own?2:1)+(Math.random()<.45+luck*.4?1:0)+luck; sim.sys.drops.mute=true; sim.setBlock(x,y,z,own||0,p?.pid??null); sim.sys.drops.mute=false;
     if(!own&&this.wild.length<500) this.wild.push([x,y,z,n,sim.time+REGROW[0]+Math.random()*(REGROW[1]-REGROW[0])]);
     sim.sys.drops.spawn(b.drop,c,x+.5,y+.35,z+.5); if(Math.random()<(own?.35:.75)) sim.sys.drops.spawn(b.ripe,1,x+.5,y+.35,z+.5);
     sim.emit('harvest',{item:b.drop,n:c,pid:p?.pid,x,y,z}); return c;
@@ -30,7 +30,7 @@ export default ()=>({name:'crops',
   on:{
     plant(p,m){ const b=ITEMS[m.item]?.seed, w=this.sim.world; if(!cell(m)||!b) return;
       if(!near(p,m.x,m.y,m.z,8)||w.get(m.x,m.y,m.z)!==0||w.get(m.x,m.y-1,m.z)!==B.farm) return this.sim.send(p.pid,{t:'plantNo',item:m.item});
-      this.sim.setBlock(m.x,m.y,m.z,B[b]); this.sim.emit('plant',{item:m.item,pid:p.pid}); },
+      this.sim.setBlock(m.x,m.y,m.z,B[b],p.pid); this.sim.emit('plant',{item:m.item,pid:p.pid}); },
     harvest(p,m){ if(!cell(m)||!near(p,m.x,m.y,m.z)) return; const r=ITEMS[p.held]?.sickle||0;
       for(let a=-r;a<=r;a++) for(let c=-r;c<=r;c++) for(let h=r?-1:0;h<=(r?1:0);h++) this.harvest(p,m.x+a,m.y+h,m.z+c); },
     water(p,m){ if(!cell(m)||!near(p,m.x,m.y,m.z,8)||!ITEMS[p.held]?.water) return; const r=ITEMS[p.held].water, l=[];
