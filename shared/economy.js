@@ -12,7 +12,8 @@
 // einen also nicht zurück.
 export const GOAL=10000;
 // Was beim Pflücken an Saatgut abfällt — der Anfang jedes Beetes.
-export const SEED_OF={dominik:'kern',bush:'kern',shroom:'mycel',pepper:'korn'};
+export const SEED_OF={dominik:'kern',bush:'kern',shroom:'mycel',pepper:'korn',
+  tomatoes:'s_tomato',corns:'s_corn',wheats:'s_wheat',berries:'s_berry',chilis:'s_chili',lotuses:'s_lotus'};
 // Was Manni annimmt und was er dafür zahlt. Die Frucht ist der Cent, die
 // Suppe der große Schein; die beiden Gerichte liegen dazwischen, damit sich
 // der Kochtopf auch lohnt, bevor man das Suppenrezept hat.
@@ -21,7 +22,10 @@ export const SEED_OF={dominik:'kern',bush:'kern',shroom:'mycel',pepper:'korn'};
 // Schein und damit das Ziel; alles Neue liegt bewusst darunter, sonst wäre sie
 // nicht mehr der Grund, überhaupt bis zum letzten Rezept zu handeln.
 export const PRICES={dominik:1,salat:10,pfannkuchen:14,compote:12,panfry:15,
-  omelett:18,roast:20,kuchen:25,eintopf:30,soup:100};
+  omelett:18,roast:20,kuchen:25,eintopf:30,soup:100,
+  // Ausbau "Das Fest"
+  bread:9,popcorn:8,tomsuppe:16,grillfisch:28,fish:4,goldfish:40,
+  pizza:55,burger:75,sushi:130,eisbecher:140,chilicon:160,festmahl:900};
 // Was Manni verkauft — nichts davon lässt sich bauen.
 export const SHOP=[
   {id:'board', price:250,  txt:'Auf festem Boden fast doppelt so flott.'},
@@ -118,6 +122,46 @@ export const RECIPES=[
   {id:'lsd',rank:14,out:['lsd',1], station:'alchemy', secret:true,
    shapeless:['mushroom','mushroom','mushroom','mushroom',
               'dominik','dominik','dominik','dominik']},
+  // --- Ausbau "Das Fest" ------------------------------------------------
+  // station:'oven' — Backofen: schmelzen und backen, Bedienung wie der Topf.
+  {id:'oven',  rank:9.2,out:['oven',1],  pat:['SSS','SCS','SSS'], key:{S:'stone',C:'coal'}},
+  {id:'iron',  rank:9.3,out:['iron',2],  station:'oven', shapeless:['ironraw','ironraw','coal']},
+  {id:'gold',  rank:9.4,out:['gold',2],  station:'oven', shapeless:['goldraw','goldraw','coal']},
+  {id:'pick_i',rank:9.5,out:['pick_i',1],pat:['III',' K ',' K '], key:{I:'iron',K:'stick'}},
+  {id:'axe_i', rank:9.5,out:['axe_i',1], pat:['II ','IK ',' K '], key:{I:'iron',K:'stick'}},
+  {id:'sword_i',rank:9.5,out:['sword_i',1],pat:['I','I','K'],     key:{I:'iron',K:'stick'}},
+  {id:'hoe_i', rank:9.6,out:['hoe_i',1], pat:['II ',' K ',' K '], key:{I:'iron',K:'stick'}},
+  {id:'pan',   rank:9.4,out:['pan',1],   pat:[' II',' II','K  '], key:{I:'iron',K:'stick'}},
+  {id:'sickle',rank:9.6,out:['sickle',1],pat:['II ','  I',' K '], key:{I:'iron',K:'stick'}},
+  {id:'can',   rank:9.6,out:['can',1],   pat:['I I','I I',' I '], key:{I:'iron'}},
+  {id:'rod',   rank:5,  out:['rod',1],   pat:['  K',' KS','K S'], key:{K:'stick',S:'string'}},
+  {id:'bow',   rank:8.5,out:['bow',1],   pat:[' KS','K S',' KS'], key:{K:'stick',S:'string'}},
+  {id:'arrow', rank:8.4,out:['arrow',8], pat:['S','K'],           key:{S:'coal',K:'stick'}},
+  {id:'mail_i',rank:9.8,out:['mail_i',1],pat:['I I','III','III'], key:{I:'iron'}},
+  {id:'pick_d',rank:15, out:['pick_d',1],pat:['DDD',' G ',' G '], key:{D:'domin',G:'gold'}},
+  {id:'axe_d', rank:15, out:['axe_d',1], pat:['DD ','DG ',' G '], key:{D:'domin',G:'gold'}},
+  {id:'sword_d',rank:15,out:['sword_d',1],pat:['D','D','G'],      key:{D:'domin',G:'gold'}},
+  {id:'mail_d',rank:15.5,out:['mail_d',1],pat:['D D','DGD','DDD'],key:{D:'domin',G:'gold'}},
+  {id:'bed',   rank:4.5,out:['bed',1],   pat:['SSS','PPP'],       key:{S:'string',P:'plank'}},
+  {id:'lantern',rank:9.6,out:['lantern',2],pat:['I','T'],         key:{I:'iron',T:'torch'}},
+  {id:'scare', rank:5.5,out:['scare',1], pat:[' D ','KKK',' K '], key:{D:'dominik',K:'stick'}},
+  {id:'spikes',rank:6.6,out:['spikes',2],pat:['K K','SSS'],       key:{K:'stick',S:'stone'}},
+  {id:'snowball',rank:9,out:['snowball',4],shapeless:['snow','snow','frost']},
+  // Gerichte
+  {id:'bread',     rank:9.6, out:['bread',2],     station:'oven',secret:true, shapeless:['wheat','wheat','wheat']},
+  {id:'popcorn',   rank:9.6, out:['popcorn',2],   station:'oven',secret:true, shapeless:['corn','salt']},
+  {id:'tomsuppe',  rank:10,  out:['tomsuppe',1],  station:'pot', secret:true, shapeless:['tomato','tomato','salt']},
+  {id:'grillfisch',rank:10.3,out:['grillfisch',1],station:'oven',secret:true, shapeless:['fish','salt','pepper']},
+  {id:'pizza',     rank:12.5,out:['pizza',1],     station:'oven',secret:true, shapeless:['wheat','wheat','tomato','tomato','mushroom']},
+  {id:'burger',    rank:13,  out:['burger',1],    station:'oven',secret:true, shapeless:['bread','meat','tomato','salt']},
+  {id:'chilicon',  rank:14,  out:['chilicon',1],  station:'pot', secret:true, shapeless:['meat','chili','chili','corn','tomato','dominik']},
+  {id:'eisbecher', rank:14,  out:['eisbecher',1], station:'pot', secret:true, shapeless:['berry','berry','berry','frost','egg']},
+  {id:'sushi',     rank:14,  out:['sushi',1],     station:'pot', secret:true, shapeless:['fish','fish','lotus','lotus','salt']},
+  {id:'festmahl',  rank:98,  out:['festmahl',1],  station:'pot', secret:true, shapeless:['soup','pizza','chilicon','eisbecher','sushi']},
+  // Traenke
+  {id:'p_speed', rank:13.1,out:['p_speed',2], station:'alchemy',secret:true, shapeless:['berry','berry','gel']},
+  {id:'p_str',   rank:13.1,out:['p_str',2],   station:'alchemy',secret:true, shapeless:['chili','chili','ember']},
+  {id:'p_regen', rank:13.1,out:['p_regen',2], station:'alchemy',secret:true, shapeless:['lotus','lotus','dominik']},
 ];
 
 // ------------------------------------------------------------------ Angebote

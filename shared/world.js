@@ -275,7 +275,79 @@ export const BLOCKS={
            noBreak:true, use:'shrine'},
   alchemy:{tex:'alchemy',hard:2.0, drop:'alchemy',nm:'Trankstation',
            pick:true, use:'alchemy'},
+  // --- Ausbau "Das Fest". tier: Spitzhacke dieser Stufe noetig, sonst faellt
+  // nichts heraus (siehe ITEMS[].tier in shared/items.js).
+  ironore:{tex:'ironore',hard:3.2, drop:'ironraw',nm:'Eisenader',  pick:true, tier:1},
+  goldore:{tex:'goldore',hard:4,   drop:'goldraw',nm:'Goldader',   pick:true, tier:2},
+  domore :{tex:'domore', hard:6,   drop:'domin',  nm:'Dominitader',pick:true, tier:2},
+  mud    :{tex:'mud',    hard:.8,  drop:'dirt',   nm:'Schlamm'},
+  ice    :{tex:'ice',    hard:.8,  drop:'snow',   nm:'Eis',        pick:true},
+  ash    :{tex:'ash',    hard:.6,  drop:'gravel', nm:'Asche'},
+  basalt :{tex:'basalt', hard:3,   drop:'stone',  nm:'Basalt',     pick:true},
+  magma  :{tex:'magma',  hard:3.4, drop:'stone',  nm:'Magmagestein',pick:true},
+  sandstone:{tex:'sandstone',hard:1.8,drop:'sand',nm:'Sandstein',  pick:true},
+  cactus :{tex:'cactus', hard:.6,  drop:null,     nm:'Kaktus'},
+  tomatoes:{tex:'tomatoes',hard:0,drop:'tomato',nm:'Tomatenstaude',
+           cross:true, size:.95,sit:true, alpha:true, pass:true},
+  corns:{tex:'corns',hard:0,drop:'corn',nm:'Maispflanze',
+           cross:true, size:.95,sit:true, alpha:true, pass:true},
+  wheats:{tex:'wheats',hard:0,drop:'wheat',nm:'Weizen',
+           cross:true, size:.95,sit:true, alpha:true, pass:true},
+  berries:{tex:'berries',hard:0,drop:'berry',nm:'Eisbeerstrauch',
+           cross:true, size:.95,sit:true, alpha:true, pass:true},
+  chilis:{tex:'chilis',hard:0,drop:'chili',nm:'Chilistrauch',
+           cross:true, size:.95,sit:true, alpha:true, pass:true},
+  lotuses:{tex:'lotuses',hard:0,drop:'lotus',nm:'Sumpflotus',
+           cross:true, size:.95,sit:true, alpha:true, pass:true},
+  sprout_t:{tex:'sprout_t',hard:0,drop:'s_tomato',nm:'Tomaten-Setzling',
+           cross:true, size:.7,sit:true, alpha:true, pass:true},
+  sprout_c:{tex:'sprout_c',hard:0,drop:'s_corn',nm:'Mais-Setzling',
+           cross:true, size:.7,sit:true, alpha:true, pass:true},
+  sprout_w:{tex:'sprout_w',hard:0,drop:'s_wheat',nm:'Weizen-Setzling',
+           cross:true, size:.7,sit:true, alpha:true, pass:true},
+  sprout_b:{tex:'sprout_b',hard:0,drop:'s_berry',nm:'Eisbeer-Setzling',
+           cross:true, size:.7,sit:true, alpha:true, pass:true},
+  sprout_h:{tex:'sprout_h',hard:0,drop:'s_chili',nm:'Chili-Setzling',
+           cross:true, size:.7,sit:true, alpha:true, pass:true},
+  sprout_l:{tex:'sprout_l',hard:0,drop:'s_lotus',nm:'Lotus-Setzling',
+           cross:true, size:.7,sit:true, alpha:true, pass:true},
+  // Stationen und Setzbares
+  oven   :{tex:'oven',   hard:2.4, drop:'oven',   nm:'Backofen',   pick:true, use:'oven'},
+  bed    :{tex:'bed',    hard:.8,  drop:'bed',    nm:'Bett',       axe:true,  use:'bed'},
+  lantern:{tex:'lantern',hard:.6,  drop:'lantern',nm:'Laterne',    light:14},
+  scare  :{tex:'scare',  hard:.6,  drop:'scare',  nm:'Vogelscheuche',
+           cross:true, size:1, sit:true, alpha:true, pass:true},
+  spikes :{tex:'spikes', hard:.8,  drop:'spikes', nm:'Stachelfalle',
+           cross:true, size:1, sit:true, alpha:true, pass:true, trap:3},
+  // Wegstein: Schnellreise zwischen entdeckten Steinen.
+  waystone:{tex:'waystone',hard:0, drop:null,     nm:'Wegstein',   noBreak:true, use:'way'},
 };
+
+// ------------------------------------------------------------------ Regionen
+// CORE ist die alte Welt. Darin bleibt jeder erzeugte Block, wo er ist — die
+// Spielstaende auf dem Server haengen daran (test/core-world.test.mjs wacht).
+// Alles Neue liegt im Ring aussen herum.
+export const CORE=144;
+export const BIOMES={
+  tal   :{nm:'Grünes Tal'},
+  schnee:{nm:'Frostkamm'},      // Norden  z<-CORE
+  wueste:{nm:'Dominikwüste'},   // Osten   x> CORE
+  sumpf :{nm:'Glibbersumpf'},   // Sueden  z> CORE
+  glut  :{nm:'Glutlande'},      // Westen  x<-CORE
+};
+export function biomeAt(x,z){
+  if(Math.max(Math.abs(x),Math.abs(z))<=CORE) return 'tal';
+  return Math.abs(z)>=Math.abs(x)?(z<0?'schnee':'sumpf'):(x>0?'wueste':'glut');
+}
+// Boss-Arenen, je eine Region. kind verweist auf MOBS.
+export const BOSS_SPOTS=[
+  {kind:'boss_ice',  biome:'schnee',x:0,   z:-190,r:13},
+  {kind:'boss_sand', biome:'wueste',x:190, z:0,   r:13},
+  {kind:'boss_swamp',biome:'sumpf', x:0,   z:190, r:13},
+  {kind:'boss_ash',  biome:'glut',  x:-190,z:0,   r:13},
+];
+// Wegsteine: {id,nm,x,z}. Der erste steht am Markt und ist immer entdeckt.
+export const WAYSTONES=[{id:'markt',nm:'Manni-Markt',x:5,z:10}];
 
 // ------------------------------------------------------------------ Bäume
 // Die Krone: zwei breite Lagen und eine schmale obendrauf. An einem langen

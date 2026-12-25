@@ -9,7 +9,12 @@
 
 // EINZIGE Stelle, die für einen echten Server angepasst werden muss:
 // lokal ein PartyKit-Dev-Server, in Produktion die deployte wss://-Adresse.
-export const PARTY_URL = 'wss://erntedominik.manigames.xyz';
+// Nur wenn die Seite selbst von localhost kommt, darf ?server=ws://127.0.0.1:8787
+// umlenken: auf der echten Seite koennte ein praeparierter Link sonst das
+// Raum-Passwort an einen fremden Server schicken.
+const DEV_URL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
+  ? new URLSearchParams(location.search).get('server') : null;
+export const PARTY_URL = DEV_URL || 'wss://erntedominik.manigames.xyz';
 
 const CONNECT_TIMEOUT = 5000;           // ms, bis ein Verbindungsversuch als "offline" gilt
 const BACKOFFS = [2000, 5000, 10000];   // ms, Wiederverbindung nach unerwartetem Abbruch

@@ -17,6 +17,8 @@ import {
   // daran hängen.
   PAGODA, BLOSSOM_TOP,
 } from './shared/world.js';
+import {ITEMS, BUFFS} from './shared/items.js';
+import {emit, listen} from './src/bus.js';
 import {GOAL, SEED_OF, PRICES, SHOP, RECIPES, REFRESH, RAW, offerWant} from './shared/economy.js';
 import {PARTY_URL, connect, on, send, isConnected, getPid} from './net.js';
 
@@ -1037,91 +1039,7 @@ function waterMat(){
 }
 
 // ------------------------------------------------------------------ Gegenstände
-const ITEMS={
-  dirt    :{ic:'🟫',nm:'Erde',        block:'dirt'},
-  stone   :{ic:'🪨',nm:'Stein',       block:'rock'},
-  sand    :{ic:'🟨',nm:'Sand',        block:'sand'},
-  snow    :{ic:'❄️',nm:'Schnee',      block:'snow'},
-  log     :{ic:'🪵',nm:'Holzstamm',   block:'log'},
-  plank   :{ic:'🟧',nm:'Bretter',     block:'plank'},
-  brick   :{ic:'🧱',nm:'Ziegel',      block:'brick'},
-  bench   :{ic:'🛠️',nm:'Werkbank',    block:'bench'},
-  chest   :{ic:'🧰',nm:'Truhe',       block:'chest'},
-  pot     :{ic:'🍲',nm:'Kochtopf',    block:'pot'},
-  torch   :{ic:'🔥',nm:'Fackel',      torch:true},
-  sign    :{ic:'🪧',nm:'Schild',      sign:true},
-  stick   :{ic:'🥢',nm:'Stock'},
-  dominik :{ic:'🍑',nm:'Dominik',     food:4},
-  mushroom:{ic:'🍄',nm:'Pilz',        food:2},
-  // Vom friedlichen Huhn (siehe MOBS.chicken in shared/world.js): das Ei
-  // fällt von selbst ab und zu, das Fleisch nur, wenn es stirbt (loot dort).
-  // Kein Sprite unter sprites/items/ nötig — beide bekommen ein gezeichnetes
-  // pixTex-Bild wie ball/cracker (siehe TEX unten, ICONS bleibt ohne sie).
-  egg     :{ic:'🥚',nm:'Ei',          food:2},
-  meat    :{ic:'🍖',nm:'Rohes Hähnchen',food:3},
-  salt    :{ic:'🧂',nm:'Salz'},
-  pepper  :{ic:'🌶️',nm:'Pfeffer'},
-  // Saatgut. seed sagt, was daraus wird: erst der Setzling, dann die Ernte.
-  kern    :{ic:'🌰',nm:'Dominikkern', seed:{sprout:'sprout_d',ripe:'bush'}},
-  mycel   :{ic:'🧫',nm:'Myzel',       seed:{sprout:'sprout_m',ripe:'shroom'}},
-  korn    :{ic:'🌾',nm:'Pfefferkorn', seed:{sprout:'sprout_p',ripe:'pepper'}},
-  hoe     :{ic:'🧑‍🌾',nm:'Hacke',       hoe:true},
-  sword   :{ic:'⚔️',nm:'Steinschwert',dmg:6, kb:3},
-  axe     :{ic:'🪓',nm:'Steinaxt',    dmg:4, axe:true, kb:2.5},
-  pick    :{ic:'⛏️',nm:'Spitzhacke',  dmg:3, pick:true, kb:2},
-  compote :{ic:'🍯',nm:'Dominik-Kompott',food:8},
-  panfry  :{ic:'🍳',nm:'Pilzpfanne',  food:10},
-  soup    :{ic:'🍲',nm:'Dominik-Suppe',food:20},
-  // Die Gerichte, die mit dem Huhn dazugekommen sind (Rezepte s.
-  // shared/economy.js). Sie tragen bewusst KEIN gezeichnetes Bildchen und
-  // stehen auch nicht in ICONS: dann liefert iconSrc() nichts, und icon()
-  // fällt sauber auf das Emoji zurück (derselbe Weg, den Truhe und Schild
-  // schon immer gehen). Ein Teller Essen ist als Emoji sofort zu erkennen —
-  // dafür lohnt keine 16×16-Zeichnung.
-  salat   :{ic:'🥗',nm:'Pfeffersalat', food:6},
-  pfannkuchen:{ic:'🥞',nm:'Pfannkuchen',food:8},
-  roast   :{ic:'🍗',nm:'Brathähnchen', food:12},
-  omelett :{ic:'🥘',nm:'Bauernomelett',food:10},
-  kuchen  :{ic:'🥧',nm:'Dominikkuchen',food:12},
-  eintopf :{ic:'🍛',nm:'Hühnereintopf',food:14},
-  // Vom Markt, nicht aus dem Raster. Sie wirken, solange man sie in der
-  // Hand hält — deshalb steht ihre Wirkung an einem Merkmal und nicht in
-  // einem eigenen Ausrüstungsfach.
-  boat    :{ic:'🛶',nm:'Boot',        boat:true},
-  board   :{ic:'🛹',nm:'Skateboard',  board:true},
-  glider  :{ic:'🪂',nm:'Gleitschirm', glide:true},
-  truck   :{ic:'🚚',nm:'Monstertruck',monster:true},
-  // Was aus dem Topf kommt, wenn die Zutaten nicht zusammenpassen. Essbar
-  // ist es gerade noch.
-  junk    :{ic:'🤢',nm:'Angebrannte Pampe',food:1},
-  // Phase A: neue Rohstoffe, Waffen und ein Fläschchen, das nichts von sich preisgibt.
-  string  :{ic:'🧵',nm:'Schnur'},
-  coal    :{ic:'⚫',nm:'Kohle'},
-  fert    :{ic:'🧪',nm:'Aquariendünger', mystery:true},
-  // sp/lift/grav bestimmen die Flugbahn (s. "Wurfgeschosse" unten) — Schleuder
-  // schießt schnell und flach (kaum Schwerkraft), Basketball fliegt im hohen
-  // Bogen weit, der Knaller bleibt bei seinen alten Werten (Defaults im
-  // Abschuss-Code) und damit bewusst eine Nahbereichswaffe. `far` ist nur ein
-  // Hinweis für itemNote unten, keine Spielmechanik.
-  sling   :{ic:'🏹',nm:'Schleuder',      sling:true, ammo:'dominik', dmg:4, kb:2, sp:34, grav:.45, far:true},
-  ball    :{ic:'🏀',nm:'Basketball',     throw:'ball',    dmg:5, kb:4, sp:17, lift:4.5, grav:.75, far:true},
-  cracker :{ic:'🧨',nm:'Knaller',        throw:'cracker', dmg:7, kb:7, blast:3.5, fuse:1.1},
-  // Der Pagodengarten (siehe BLOCKS in shared/world.js): setzbare Baustoffe
-  // wie plank/brick, dazu die Trankstation als Einrichtungsgegenstand. Kein
-  // Sprite unter sprites/items/ nötig — block:true-Gegenstände zeigen ihre
-  // eigene Blocktextur (siehe drawnSrc: TEX[id] trägt hier zufällig denselben
-  // Namen wie der Blocktyp, das Bildchen fällt also von selbst ab).
-  redwood :{ic:'🟥',nm:'Zinnoberholz',   block:'redwood'},
-  tile    :{ic:'⬛',nm:'Tempelziegel',   block:'tile'},
-  paper   :{ic:'📃',nm:'Reispapierwand', block:'paper'},
-  gravel  :{ic:'🔘',nm:'Kies',           block:'gravel'},
-  alchemy :{ic:'⚗️',nm:'Trankstation',   block:'alchemy'},
-  // LSDominik — gebraut an der Trankstation aus vier Pilzen und vier
-  // Dominiks (siehe RECIPES). Sättigt kaum: man isst es nicht, weil man
-  // Hunger hat. trip markiert, was beim Essen wirklich passiert — siehe den
-  // Ess-Zweig in useRight() und startTrip() weiter unten.
-  lsd     :{ic:'🌀',nm:'LSDominik',      food:2, trip:true},
-};
+// ITEMS kommt aus shared/items.js.
 
 // ------------------------------------------------------------------ Geld
 // Das Ziel des Spiels: zehntausend Euro umgesetzt. Gezählt wird, was man
