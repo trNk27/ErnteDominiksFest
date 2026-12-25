@@ -2,7 +2,7 @@
    C->S chestOpen{x,y,z} chestShut{}  · mit rid: chestPut{x,y,z,slot,id,n,q} -> re{give:[Rest]}
         chestTake{x,y,z,slot,n} -> re{give}
    S->C chest{x,y,z,slots}  an alle, die gerade hineinsehen
-   Fundtruhen der Welt (poi.chests [{x,y,z,loot?}]) fuellen sich beim ersten Oeffnen. */
+   Fundtruhen der Welt (poi.chests [{x,y,z,loot:[[id,von,bis]]}]) fuellen sich beim ersten Oeffnen. */
 import {ITEMS} from '../data/items.js';
 import {BLOCKS} from '../data/blocks.js';
 import {ask,near} from './ask.js';
@@ -22,7 +22,7 @@ export default ()=>({name:"chests",m:new Map(),eyes:new Map(),opened:new Set(),
   at(x,y,z){ const k=key(x,y,z); let s=this.m.get(k); if(s) return s; s=Array(CSIZE).fill(null); this.m.set(k,s);
     const c=(this.sim.world.poi.chests||[]).find(c=>c.x===x&&c.y===y&&c.z===z);
     if(c&&!this.opened.has(k)){ this.opened.add(k); let i=0;
-      const l=Array.isArray(c.loot)?c.loot.map(([id,n])=>[id,1,n,n]):LOOT[this.sim.world.biomeAt(x,z)]||LOOT.tal;
+      const l=Array.isArray(c.loot)?c.loot.map(([id,a,b])=>[id,1,a,b]):LOOT[this.sim.world.biomeAt(x,z)]||LOOT.tal;
       for(const [id,ch,a,b] of l) if(ITEMS[id]&&Math.random()<ch&&i<CSIZE){ s[i]={id,n:a+Math.floor(Math.random()*(b-a+1)),...(ITEMS[id].dish?{q:2}:{})}; i+=2; }
       this.sim.emit('loot',{x,y,z}); }
     this.sim.dirty(); return s; },

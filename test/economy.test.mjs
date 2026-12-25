@@ -101,7 +101,7 @@ test('Schlafen nur gemeinsam und nur abends',()=>{
 test('Fest: Abstimmung, Verlauf, Sieg, Niederlage mit neuem Versuch',()=>{
   const r=rig(null,2), f=r.sim.sys.fest, e=r.sim.sys.economy; r.sim.message(1,{t:'festVote',on:true}); assert.equal(f.votes.size,0);
   e.addXp(LEVELS[10].xp); r.sim.message(1,{t:'festVote',on:true}); assert.equal(f.running,false); r.sim.message(2,{t:'festVote',on:true}); assert.equal(f.running,true);
-  let king=0; r.sim.sys.mobs.spawnBoss=()=>king++; r.sim.sys.orders.patience=()=>9999; r.run(310); assert.equal(king,1); assert.equal(f.act,2); assert.ok(r.sim.sys.orders.l.length>1); assert.ok(r.sim.dayT<.94);
+  let king=0; r.sim.sys.mobs.spawnBoss=()=>king++; r.sim.sys.mobs.festWave=()=>0; r.sim.sys.orders.patience=()=>9999; r.run(310); assert.equal(king,1); assert.equal(f.act,2); assert.ok(r.sim.sys.orders.l.length>1); assert.ok(r.sim.dayT<.94);
   r.sim.emit('mobKilled',{kind:'king',pid:1}); assert.equal(f.st,'won'); assert.equal(f.won,1);
   r.sim.time=5*DAYLEN+20; r.sim.message(1,{t:'festVote',on:true}); r.sim.message(2,{t:'festVote',on:true}); assert.equal(f.running,true);
   for(const p of r.sim.players.values()) p.hp=0; r.run(1); assert.equal(f.st,'lost'); assert.ok(f.why()); r.sim.time=6*DAYLEN+20; assert.equal(f.why(),'');

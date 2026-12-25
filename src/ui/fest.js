@@ -1,6 +1,6 @@
 /* Das Fest: Abstimmung bei Manni, Anzeige waehrenddessen, Ergebnis, Feuerwerk. */
 import {h,fill,btn,icon,gl,euro,mmss,esc} from './dom.js';
-import {ACTS,MEDALS} from '../../shared/sim/fest.js';
+import {ACTS,MEDALS,stageOf} from '../../shared/sim/fest.js';
 let G,box,wasst='off',boom=0,act=-1;
 export function festTab(G,w){ const f=G.team.fest, e=G.team.eco, me=f.votes?.includes(G.pid), n=1+G.players.size;
   fill(w.body,h('div.festtab',h('div.wimpel'),h('h3',f.won?'Noch ein Fest?':'Das ErnteDominiksFest'),h('p',e.level<10?`Ab Stufe 10 könnt ihr das Fest feiern. Ihr seid auf Stufe ${e.level}.`:'Acht Minuten lang kommen Gäste ohne Pause, dazwischen die Bennis und am Ende der Benni-König. Kocht vorher Gerichte vor und legt sie in Truhen neben die Theke.'),
@@ -17,4 +17,4 @@ function draw(){ const f=G.team.fest, run=f.st==='run'; box.classList.toggle('on
     fill(box,h('b',ACTS[f.act].nm),h('div.bar',{class:f.mood<25?'rot':''},h('i',{style:{width:f.mood+'%'}})),h('span',`Stimmung ${f.mood} · ${f.score.toLocaleString('de-DE')} Punkte · ${mmss(f.t)}`)); }
   if((f.st==='won'||f.st==='lost')&&wasst==='run'){ act=-1; const snap={...f}; setTimeout(()=>{ if(G.running) G.ui.open('festend',snap); },f.st==='won'?4200:1200); if(f.st==='won'){ boom=26; G.sfx?.('jubel',{vol:1}); } }
   wasst=f.st; }
-export function update(g,dt){ if(boom<=0||!G.running) return; const n=Math.floor(boom/.45); boom-=dt; if(Math.floor(boom/.45)===n) return; const s=G.world.poi.stage||G.world.poi.fest, y=(s.y||G.player.y)+12+Math.random()*9, x=s.x+(Math.random()-.5)*34, z=s.z+(Math.random()-.5)*34; G.gfx.fx?.('firework',x,y,z,{col:['#ffd257','#ff6b4a','#7fd36a','#6fc3ff','#ff9ad5'][Math.random()*5|0]}); G.sfx?.('knall',{x,y,z,vol:.8}); }
+export function update(g,dt){ if(boom<=0||!G.running) return; const n=Math.floor(boom/.45); boom-=dt; if(Math.floor(boom/.45)===n) return; const s=stageOf(G.world.poi), y=(s.y||G.player.y)+12+Math.random()*9, x=s.x+(Math.random()-.5)*34, z=s.z+(Math.random()-.5)*34; G.gfx.fx?.('firework',x,y,z,{col:['#ffd257','#ff6b4a','#7fd36a','#6fc3ff','#ff9ad5'][Math.random()*5|0]}); G.sfx?.('knall',{x,y,z,vol:.8}); }

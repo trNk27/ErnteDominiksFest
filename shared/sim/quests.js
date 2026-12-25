@@ -14,12 +14,12 @@ const DID={craft:1,eat:1,fish:1};
 export default ()=>({name:'quests',c:{},cur:0,day:0,daily:[],touched:false,t:0,wait:0,
   init(sim){ this.sim=sim; const on=(e,f)=>sim.listen(e,f);
     on('block',({n,old,pid})=>{ if(pid==null) return; const o=BLOCKS[old], b=BLOCKS[n];
-      if(o.ripe) this.add('harvest',o.drop); else if(!n&&o.drop&&!o.crop) this.add('mine',o.drop);
-      if(b.crop&&!o.crop) this.add('plant',b.drop); else if(n&&!b.crop&&!b.ripe) this.add('place',b.id); });
+      if(!n&&o.ripe&&!this.sim.sys.drops.mute) this.add('harvest',o.drop); else if(!n&&o.drop&&!o.crop&&!o.ripe) this.add('mine',o.drop); if(n&&!b.crop&&!b.ripe) this.add('place',b.id); });
+    on('harvest',({item,n,pid})=>{ if(pid==null) return; this.add('harvest',item,n); }); on('plant',({item})=>this.add('plant',item));
     on('cooked',({id,n,q})=>{ this.add('cook',id,n); if(q>=3) this.add('cook3',id,n); });
     on('order',({id,done,k,combo})=>{ if(!done) return; this.add('serve',id); if(k!=='normal') this.add('special',k); if(combo&&combo%5===0) this.raw('combo5'); });
     on('sold',({id,n})=>this.add('sell',id,n)); on('learned',({id})=>this.add('learn',id)); on('upped',({id})=>this.add('up',id));
-    on('mobKilled',({kind})=>{ if(!MOBS[kind]?.peaceful) this.add('kill',kind); }); on('way',({id})=>this.add('way',id)); on('loot',()=>this.raw('loot:*'));
+    on('mobKilled',({kind})=>{ if(MOBS[kind]?.xp) this.add('kill',kind); }); on('way',({id})=>this.add('way',id)); on('loot',()=>this.raw('loot:*'));
     on('dawn',()=>this.raw('night:*')); on('level',()=>this.touch()); on('fest',({won})=>{ if(won) this.raw('fest:won'); }); on('day',()=>this.newDay()); },
   raw(k,n=1){ this.c[k]=(this.c[k]||0)+n; this.touch(); },
   add(k,id,n=1){ this.raw(k+':'+id,n); this.raw(k+':*',n); },
