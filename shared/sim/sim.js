@@ -14,7 +14,8 @@ export const int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
    Jedes ist eine Fabrik ()=>System; erreichbar als sim.sys.<name>. */
 const FACTORIES=[blocks,players,drops,crops,chests,vehicles,mobs,stations,economy,quests,orders,fest,social];
 export class Sim{
-  constructor({send,save=null,seed=20261225}){
+  constructor({send,save=null,seed=20261225,strict=false}){
+    this.strict=strict;
     this.world=new World(seed); this.world.seed=seed; this._send=send;
     this.players=new Map(); this.time=.08*DAYLEN; this.sys={}; this.handlers=new Map(); this._ev=new Map(); this.changed=false;
     for(const f of FACTORIES){ const s=f(); this.sys[s.name]=s; }
@@ -70,7 +71,8 @@ export class Sim{
     if(this.night&&!n) this.emit('nightfall',{day:this.day,blood:this.blood});
     if(!this.night&&n) this.emit('dawn',{});
     this._syncT=(this._syncT||0)+dt; if(this._syncT>5){ this._syncT=0; this.syncTime(); }
-    for(const s of Object.values(this.sys)) s.tick?.(dt);
+    // Ein Fehler in einem Teil darf die anderen nicht anhalten (Tests setzen strict und wollen ihn sehen)
+    for(const s of Object.values(this.sys)) try{ s.tick?.(dt); }catch(e){ if(this.strict) throw e; if((this.errs=(this.errs||0)+1)<20) console.error(s.name,e); }
   }
   syncTime(){ this.broadcast({t:'time',time:this.time}); }
   save(){ const sys={}; for(const n in this.sys){ const v=this.sys[n].save?.(); if(v!==undefined) sys[n]=v; } return {v:SAVE_VERSION,time:this.time,edits:this.world.exportEdits(),sys}; }

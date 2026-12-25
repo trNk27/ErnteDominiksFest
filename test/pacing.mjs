@@ -12,7 +12,7 @@ const E={dominik:4,mushroom:5,tomato:5,wheat:4,corn:4,pepper:6,salt:4,egg:9,meat
 const effort=(id,port=1)=>{ const r=recipeOf(id); return Object.entries(r.in).reduce((a,[i,n])=>a+(E[i]??effort(i,port))*n,0)/r.n+13/port; };
 const STEP={harvest:40,cook:0,serve:0,sell:25,mine:90,craft:45,place:25,night:0,plant:40,up:0,village:150,learn:200,fish:120,way:200,cook3:120,level:0,biome:240,kill:420,fest:0};
 function play(seed){
-  const sim=new Sim({send(){}}); for(let i=1;i<=N;i++) Object.assign(sim.join(i,{name:'P'+i}),{ready:true});
+  const sim=new Sim({strict:true,send(){}}); for(let i=1;i<=N;i++) Object.assign(sim.join(i,{name:'P'+i}),{ready:true});
   const e=sim.sys.economy,o=sim.sys.orders,q=sim.sys.quests,at=[]; let bank=0,quest=0,stock={},real=0,lost=0,served=0,income=0,todo=null; const rid=()=>Math.random().toString(36).slice(2,14).padEnd(8,'x');
   sim.listen('level',({level})=>at[level]=real); sim.listen('guestLeft',()=>lost++); sim.listen('order',d=>{ if(d.done) served++; income+=d.sum+d.tip; });
   const xpAt=[],src={}; const ax=e.addXp; e.addXp=function(n){ const w=new Error().stack.split('\n')[2].match(/at (?:Object\.)?(\S+)/)?.[1]||'?'; src[w]=(src[w]||0)+Math.round(n); ax.call(e,n); };

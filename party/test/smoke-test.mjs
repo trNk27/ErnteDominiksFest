@@ -8,7 +8,7 @@ ok("falsches Passwort -> 4001", (await open("nein").code) === 4001);
 const a = open(PW, "Anna"), wa = await wait(a, (m) => m.t === "welcome"); ok("welcome", wa?.pid >= 1);
 const b = open(PW, "Bert"), wb = await wait(b, (m) => m.t === "welcome"); ok("Mitspieler in welcome", wb?.players.length === 2);
 ok("join gemeldet", (await wait(a, (m) => m.t === "join"))?.p.name === "Bert");
-const n = 4 + (Date.now() % 3), x = -3; a.send(JSON.stringify({ t: "block", x, y: 40, z: 5, n }));
+const n = 4 + (Date.now() % 3), x = -3; for (const v of [0, n]) a.send(JSON.stringify({ t: "block", x, y: 40, z: 5, n: v })); // erst leeren: die Welt bleibt zwischen den Läufen erhalten
 ok("Block kommt an", !!(await wait(b, (m) => m.t === "block" && m.n === n)));
 a.send("kaputt{"); a.send(JSON.stringify({ t: "block", x: "1", y: null })); a.send(JSON.stringify({ t: "pos", x: 1 }));
 const tx = (w, m) => w.send(JSON.stringify(m)), at = (w, o = {}) => tx(w, { t: "pos", x: 2.5, y: 30, z: 14.5, yaw: 0, pitch: 0, hp: 20, food: 20, ...o });

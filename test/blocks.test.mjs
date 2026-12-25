@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import {Sim} from '../shared/sim/sim.js';
 test('gleichzeitige Aenderungen laufen zusammen',()=>{
   for(let run=0;run<60;run++){
-    const out={1:[],2:[]}, up=[], sim=new Sim({send:(pid,m)=>{ if(m.t==='block') out[pid].push(m); }});
+    const out={1:[],2:[]}, up=[], sim=new Sim({strict:true,send:(pid,m)=>{ if(m.t==='block') out[pid].push(m); }});
     const C=[1,2].map(pid=>({pid,v:0,open:0})); for(const c of C) sim.join(c.pid,{name:'x'});
     const recv=c=>{ const m=out[c.pid].shift(); if(!m) return; if(c.open){ if(m.p===c.pid) c.open--; if(c.open) return; } c.v=m.n; };
     for(let i=0;i<40;i++){ const c=C[Math.random()*2|0], a=Math.random();

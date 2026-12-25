@@ -1,7 +1,7 @@
 # Deployt den Truhen-/Multiplayer-Server (party/) nach Cloudflare Workers.
 #
-# Warum überhaupt ein eigener Weg: die statische Seite (index.html, game.js,
-# sprites/ …) liegt auf GitHub Pages und wird direkt aus `main` ausgeliefert —
+# Warum überhaupt ein eigener Weg: die statische Seite (index.html, src/,
+# shared/ …) liegt auf GitHub Pages und wird direkt aus `main` ausgeliefert —
 # dafür braucht es nichts. Der Server dagegen ist ein Cloudflare Worker mit
 # Durable Object und muss separat deployt werden (siehe README, "Zwei getrennte
 # Deploy-Wege"). Genau das erledigt dieser Workflow, damit ein Push auf `main`
@@ -18,8 +18,8 @@ on:
   push:
     branches: [main]
     # Nur wenn sich am Server wirklich etwas ändert. shared/ gehört dazu:
-    # game-server.js importiert von dort (../../shared/economy.js und
-    # shared/world.js), das Zeug wird also in den Worker mitgebündelt.
+    # game-server.js startet die Simulation aus shared/sim, sie wird also in
+    # den Worker mitgebündelt.
     paths:
       - "party/**"
       - "shared/**"

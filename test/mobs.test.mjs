@@ -1,7 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import {Sim,DAYLEN} from '../shared/sim/sim.js'; import {MOBS,MOBK} from '../shared/data/mobs.js'; import {B} from '../shared/data/blocks.js';
 import {move,hits,ray,findPath,Lights,groundNear} from '../shared/sim/phys.js'; import {World} from '../shared/world.js';
-const rig=(n=1,save)=>{ const out=[]; const sim=new Sim({save,send:(pid,m)=>out.push([pid,m])}); for(let i=1;i<=n;i++){ sim.join(i,{name:'P'+i}); pos(sim,i,i*2,gy(sim,i*2,8),8); } return {sim,out,M:sim.sys.mobs}; };
+const rig=(n=1,save)=>{ const out=[]; const sim=new Sim({strict:true,save,send:(pid,m)=>out.push([pid,m])}); for(let i=1;i<=n;i++){ sim.join(i,{name:'P'+i}); pos(sim,i,i*2,gy(sim,i*2,8),8); } return {sim,out,M:sim.sys.mobs}; };
 const gy=(sim,x,z)=>groundNear(sim.world,x,z,sim.world.surfaceY(x,z),6,40,2)??40;
 const pos=(sim,pid,x,y,z,o={})=>sim.message(pid,{t:'pos',x,y,z,yaw:0,pitch:0,hp:20,food:20,...o});
 const run=(sim,s,f)=>{ for(let t=0;t<s;t+=.05){ sim.tick(.05); f?.(); } };

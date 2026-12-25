@@ -14,7 +14,7 @@ export function init(G){
   G.listen('sys:stations',l=>{ T.stations=new Map(l); G.emit('stations'); }); G.net.on('station',m=>{ const k=m.x+','+m.y+','+m.z; m.s?T.stations.set(k,m.s):T.stations.delete(k); G.emit('stations'); });
   G.listen('sys:social',m=>{ T.ways=new Set(m.ways); G.emit('ways',{}); }); G.net.on('way',m=>{ T.ways=new Set(m.l); G.emit('ways',{id:m.id,pid:m.pid}); });
   G.net.on('beds',put('beds')); G.net.on('slept',()=>G.emit('slept'));
-  G.net.on('boss',m=>{ m.hp>0?T.boss.set(m.id,m):T.boss.delete(m.id); G.emit('boss',m); }); G.listen('world',()=>T.boss.clear());
+  G.net.on('boss',m=>{ if(m.hp>0&&m.x!=null&&Math.hypot(m.x-G.player.x,m.z-G.player.z)>80){ if(!T.boss.has(m.id)) return; m={...m,hp:0}; } /* der Kampf ist anderswo */ m.hp>0?T.boss.set(m.id,m):T.boss.delete(m.id); G.emit('boss',m); }); G.listen('world',()=>T.boss.clear());
   for(const t of ['level','served','guestLeft','questDone','learned','upped']) G.net.on(t,m=>G.emit(t,m));
   G.net.on('dish',m=>{ G.inv.giveOrDrop(m.id,m.n,m.q??undefined); G.emit('cooked',m); });
   // Was nur der Browser weiss, zaehlt fuer die Aufgaben.

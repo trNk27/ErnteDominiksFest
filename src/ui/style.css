@@ -143,7 +143,7 @@ input[type=range]{appearance:none;-webkit-appearance:none;height:28px;background
 .tb{position:absolute;pointer-events:auto;width:62px;height:62px;border-radius:50%;background:var(--panel);border:3px solid rgba(255,243,217,.5);display:grid;place-items:center;color:var(--paper);touch-action:none;font-weight:750;font-size:14px}.tb.on{background:var(--apri2)}.tb .gl{width:27px;height:27px}.tb span:empty{display:none}
 #t-hit{width:78px;height:78px;right:calc(18px + var(--sr));bottom:calc(92px + var(--sb))}#t-jump{right:calc(108px + var(--sr));bottom:calc(76px + var(--sb))}#t-use{display:none;width:auto;min-width:78px;height:56px;border-radius:28px;padding:0 18px;right:calc(18px + var(--sr));bottom:calc(182px + var(--sb));background:var(--apri);color:var(--ink);border-color:var(--ink);grid-auto-flow:column;gap:8px;font-size:16px}#t-use .gl{display:none}#t-use.show{display:grid}#t-exit{display:none;right:calc(186px + var(--sr));bottom:calc(76px + var(--sb))}#t-exit.show{display:grid}#t-drop{display:none;width:44px;height:44px;right:calc(108px + var(--sr));bottom:calc(150px + var(--sb))}#t-drop.show{display:grid}#t-drop .gl{width:18px;height:18px}
 .tb.top{width:42px;height:42px;border-radius:9px;border-width:2px;top:calc(8px + var(--st))}.tb.top .gl{width:22px;height:22px}#t-menu{right:calc(8px + var(--sr))}#t-chat{right:calc(56px + var(--sr))}#t-map{right:calc(104px + var(--sr))}#t-bag{right:calc(152px + var(--sr))}
-.touch .touch .tr{top:calc(58px + var(--st))}.touch .prompt{display:none!important}
+.touch.touch .tr{top:calc(58px + var(--st))}.touch .prompt{display:none!important}
 
 /* ---- kleine Bildschirme */
 @media (max-width:1100px){.hs{width:48px;height:48px}.hs .ic{width:35px;height:35px}.pip,.pip u{width:18px;height:18px;background-size:18px 18px}.pip u{width:100%}}
@@ -183,3 +183,5 @@ html.ruhig *,html.ruhig *:before,html.ruhig *:after{animation-duration:.01s!impo
 .qs .btn .gl{filter:drop-shadow(0 0 0 #5a2c0a) drop-shadow(0 1px 0 #7a3d10)}
 .kleider{display:flex;flex-wrap:wrap;gap:4px;width:100%}.kleider button{border:0;background:none;color:var(--ink2);font:inherit;font-size:13.5px;font-weight:650;padding:4px 9px;border-radius:6px;cursor:pointer}.kleider button:hover{color:var(--ink)}.kleider button.on{background:var(--ink);color:var(--paper)}
 @media (pointer:coarse){.kleider button{padding:9px 10px}}
+@media (max-height:520px) and (min-width:761px){.sonne{--s:104px;top:-46px;right:0}}
+@media (max-width:760px){.tl{top:calc(44px + var(--st))}}

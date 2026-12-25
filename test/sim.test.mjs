@@ -1,7 +1,7 @@
 // node --test test/     reine Logik, ohne Browser
 import test from 'node:test'; import assert from 'node:assert/strict';
 import {Sim} from '../shared/sim/sim.js';
-export function rig(save){ const out=[]; const sim=new Sim({save,send:(pid,m)=>out.push([pid,m])}); return {sim,out}; }
+export function rig(save){ const out=[]; const sim=new Sim({strict:true,save,send:(pid,m)=>out.push([pid,m])}); return {sim,out}; }
 test('Beitritt, Block, Speichern, Laden',()=>{
   const {sim,out}=rig(); sim.join(1,{name:'A'}); sim.join(2,{name:'B'});
   assert.equal(out[0][1].t,'welcome');

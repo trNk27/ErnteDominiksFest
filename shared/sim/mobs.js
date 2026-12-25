@@ -136,10 +136,10 @@ export default ()=>({name:'mobs',
     for(const p of ps){ p.lt=(p.lt||0)+dt; if(p.lx===undefined){ p.lx=p.x; p.lz=p.z; p.v=[0,0]; } if(p.x!==p.lx||p.z!==p.lz){ const vx=(p.x-p.lx)/p.lt,vz=(p.z-p.lz)/p.lt; p.v=H(vx,vz)<16?[vx,vz]:[0,0]; p.lx=p.x; p.lz=p.z; p.lt=0; } else if(p.lt>.3) p.v=[0,0]; }
     for(const b of this.baits) b.t-=dt; this.baits=this.baits.filter(b=>b.t>0);
     this.spawner(dt,ps);
-    for(const m of [...this.m.values()]) if(this.m.has(m.id)) this.step(m,dt,ps);
+    for(const m of [...this.m.values()]) if(this.m.has(m.id)) try{ this.step(m,dt,ps); }catch(e){ if(sim.strict) throw e; console.error('Gegner entfernt',m.kind,e); this.m.delete(m.id); }
     this.push(ps); this.stepShots(dt,ps); this.stepZones(dt,ps); this.stepTurrets(dt);
     if((this.netT+=dt)>=.1){ this.netT%=.1; this.net(ps); }
-    if((this.bossT-=dt)<=0){ this.bossT=.25; for(const m of this.m.values()) if(m.boss) sim.broadcast({t:'boss',id:m.id,kind:m.kind,nm:m.cfg.nm,hp:Math.ceil(m.hp),max:m.max,phase:m.phase}); }
+    if((this.bossT-=dt)<=0){ this.bossT=.25; for(const m of this.m.values()) if(m.boss) sim.broadcast({t:'boss',id:m.id,kind:m.kind,nm:m.cfg.nm,hp:Math.ceil(m.hp),max:m.max,phase:m.phase,x:Math.round(m.x),z:Math.round(m.z)}); }
   },
   net(ps){ const pack=m=>[m.id,m.k,r2(m.x),r2(m.y),r2(m.z),Math.round(m.yaw*50)/50,Math.max(1,Math.round(m.hp/m.max*100)),m.st,(m.rage>0?FL.rage:0)|(m.elite?FL.elite:0)|(m.bag?FL.carry:0)|(m.dawn||m.onfire>this.now?FL.burn:0)|(m.slow>0?FL.slow:0)|(this.sim.blood&&this.sim.night&&m.wild?FL.blood:0)|(m.immune?FL.immune:0)|(m.shorn?FL.sheared:0)];
     const a=[...this.m.values()].map(m=>[m,null]);

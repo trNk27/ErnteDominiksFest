@@ -42,14 +42,21 @@ Wegpfeil, ein Hinweis am Fadenkreuz („Rechtsklick: Kochen“), Herstellen per 
 
 ## Aufteilung
 
-| Teil | Dateien (nur dieser Teil ändert sie) |
+| Teil | Dateien |
 |---|---|
 | **Welt & Grafik** | `shared/world.js`, `shared/worldgen/*`, `src/gfx/*`, `src/audio.js` |
-| **Kampf & Bewegung** | `shared/sim/{mobs,drops,crops,vehicles}.js`, `shared/data/mobs.js`, `src/player/*`, `src/entities/*`, `party/*` |
-| **Wirtschaft & Oberfläche** | `shared/sim/{economy,orders,quests,stations,chests,fest}.js`, `shared/data/{recipes,economy}.js`, `src/ui/*`, `src/core/*`, `index.html` |
-| Gemeinsam (klein halten) | `shared/data/{blocks,items}.js`, `shared/sim/{sim,blocks}.js`, `src/{main,net}.js`, `test/*` |
+| **Kampf & Bewegung** | `shared/sim/{mobs,ai,bosses,combat,phys,players,drops,crops,vehicles}.js`, `shared/data/mobs.js`, `src/player/*`, `src/entities/*`, `party/*` |
+| **Wirtschaft & Oberfläche** | `shared/sim/{economy,orders,quests,stations,chests,fest,social,ask}.js`, `shared/data/{recipes,economy}.js`, `src/ui/*`, `src/core/*`, `index.html` |
+| Gemeinsam | `shared/data/{blocks,items}.js`, `shared/sim/{sim,blocks}.js`, `src/{main,net}.js`, `test/*` |
 
-Die Köpfe der Gerüstdateien beschreiben, was jedes Modul anbieten muss.
+Jeder Dateikopf beschreibt, was das Modul anbietet und welche Nachrichten es kennt.
+
+**Blöcke:** Der Client zeigt eigene Änderungen sofort. Der Server legt die Reihenfolge fest und
+bestätigt jede Änderung dem Absender (`p`); bis dahin zählt für diese Zelle nichts Fremdes.
+**Gegenstände:** Was den Rucksack mit etwas Gemeinsamem tauscht, läuft über `G.ask` und
+`shared/sim/ask.js`. Jede Anfrage wirkt genau einmal, auch nach einem Verbindungsabbruch.
+**Fehler:** Ein kaputtes System oder ein kaputter Gegner hält die anderen nicht an. Tests bauen
+`Sim` mit `strict:true`, dort fliegt der Fehler.
 
 ## Ereignisse im Client (`G.emit` / `G.listen`)
 
@@ -68,10 +75,10 @@ dokumentiert seine eigenen im Dateikopf. `relay{k,…}` ist rein kosmetisch
 ## Prüfen
 
 ```bash
-node --test test/                        # Logik
+node --test test/*.test.mjs             # Logik
 python3 -m http.server 8000 &            # Spiel: http://localhost:8000
 node test/boot.test.mjs 8000 bild.png    # Browser, allein
 cd party && npx wrangler dev             # Server (party/.dev.vars: ROOM_PASSWORD=test)
-node test/smoke-test.mjs                 # Server-Grundlagen
+PK_HOST=127.0.0.1:8787 node test/smoke-test.mjs   # in party/: Server
 # zu zweit lokal: http://localhost:8000/?server=ws://127.0.0.1:8787
 ```
