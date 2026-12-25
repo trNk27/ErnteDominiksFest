@@ -14,7 +14,7 @@ export const SKINS=[
 const D=SKINS[0], N=SKINS[3]; SKINS.push({...D,shirt:'#f3efe4',sleeve:'#f3efe4',pants:'#6b4a2a',leg:SK,hut:1,print(p){ for(let y=14;y<24;y+=2) for(let x=5+(y%4?1:0);x<17;x+=2) p('#c9453a',x,y,1,1); p('#6b4a2a',7,14,1,11); p('#6b4a2a',14,14,1,11); }},
   {...N,shirt:'#7a3ab0',print(p){ N.print((c,...r)=>p(c==='#178a4a'?'#7a3ab0':'#ffd85a',...r)); },band:1});
 // Kleider je Freund: [Nummer, Name]
-export const KLEIDER=[[[0,'Eigene Kleidung'],[4,'Kochkleidung'],[8,'Tracht']],[[1,'Eigene Kleidung'],[5,'Kochkleidung']],[[2,'Eigene Kleidung'],[6,'Kochkleidung']],[[3,'Eigene Kleidung'],[7,'Kochkleidung'],[9,'Festtrikot']]];
+export const KLEIDER=[[[0,'Alltag'],[4,'Küche'],[8,'Tracht']],[[1,'Alltag'],[5,'Küche']],[[2,'Alltag'],[6,'Küche']],[[3,'Alltag'],[7,'Küche'],[9,'Festtrikot']]];
 export const wer=i=>Math.max(0,KLEIDER.findIndex(l=>l.some(k=>k[0]===i)));
 const cache=new Map();
 export function figureUrl(i=0,armor=null){ const s=SKINS[i]||SKINS[0], k=SKINS.indexOf(s)+'|'+armor+'|'+!!head(s.who); if(cache.has(k)) return cache.get(k);
