@@ -24,10 +24,12 @@ export function connect(o){
   return dial(o);
 }
 function dial(o){ return new Promise((res,rej)=>{
-  let ok=false; const s=new WebSocket(`${SERVER}/?pw=${encodeURIComponent(o.pw||'')}&name=${encodeURIComponent(o.name||'')}&skin=${o.skin||0}`);
-  const to=setTimeout(()=>{ s.close(); rej({reason:'offline'}); },6000);
-  s.onmessage=e=>{ let m; try{ m=JSON.parse(e.data); }catch(x){ return; } if(m.t==='welcome'){ ok=true; clearTimeout(to); ws=s; res(); } dispatch(m); };
-  s.onclose=e=>{ clearTimeout(to); const was=ws===s; if(was) ws=null;
+  let ok=false; let seen=Date.now(),beat=0; const s=new WebSocket(`${SERVER}/?pw=${encodeURIComponent(o.pw||'')}&name=${encodeURIComponent(o.name||'')}&skin=${o.skin||0}`);
+  const to=setTimeout(()=>{ s.close(); rej({reason:'offline'}); },12000);
+  s.onmessage=e=>{ seen=Date.now(); let m; try{ m=JSON.parse(e.data); }catch(x){ return; } if(m.t==='pong') return;
+    // Lebenszeichen auch aus einem Fenster im Hintergrund; schweigt der Server, gilt die Leitung als tot
+    if(m.t==='welcome'){ ok=true; clearTimeout(to); ws=s; beat=setInterval(()=>{ if(Date.now()-seen>15000){ s.close(); s.onclose({code:1006}); } else if(s.readyState===1) s.send('{"t":"ping"}'); },4000); res(); } dispatch(m); };
+  s.onclose=e=>{ s.onclose=s.onmessage=null; clearInterval(beat); clearTimeout(to); const was=ws===s; if(was) ws=null;
     if(!ok) return rej({reason:e.code===4001?'bad-password':e.code===4002?'full':'offline'});
     if(was&&!closing){ dispatch({t:'_lost'}); let n=0; const again=()=>{ if(closing) return; dial(opts).then(()=>dispatch({t:'_back'})).catch(()=>setTimeout(again,Math.min(10000,1500*++n))); }; setTimeout(again,1000); } };
 }); }
