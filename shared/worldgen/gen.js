@@ -79,7 +79,8 @@ export function generate(T,plan,cx,cz){
   // --- Bruecken
   for(let i=0;i<256;i++) if(f[i]&F_BRIDGE){ const x=X+(i&15),z=Z+(i>>4),y=C.ry[i]; for(let j=1;j<5;j++) if(y+j>SEA) a[(y+j)*256+i]=0; a[y*256+i]=B.plank; const e=[[1,0],[-1,0],[0,1],[0,-1]].some(([p,q])=>{ const c=T.at(x+p,z+q); return !(c.f&(F_BRIDGE|F_ROAD))&&c.h<y; }); if(e){ a[(y+1)*256+i]=B.fence; if((x*3+z*5)%11===0){ a[(y+2)*256+i]=B.fence; a[(y+3)*256+i]=B.lantern; } if((x+z)%4===0) for(let j=y-1;j>h[i];j--) a[j*256+i]=B.log; } }
   // --- Bauwerke zuletzt
-  const m=plan.m.get(cx+64<<8|cz+64); if(m) for(const [k,id] of m) a[k]=id;
+  const m=plan.m.get(cx+64<<8|cz+64); if(m){ for(const [k,id] of m) a[k]=id;
+    for(const [k,id] of m) if(!m.has(k+256)&&SOFT[a[k+256]]&&id!==B.grass) a[k+256]=0; }                    // kein Gras auf Pflaster und Dach
   return a;
 }
 function patch(T,a,gx,gz,X,Z,h,s,f){
