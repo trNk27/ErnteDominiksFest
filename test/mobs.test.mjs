@@ -1,10 +1,11 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import {Sim,DAYLEN} from '../shared/sim/sim.js'; import {MOBS,MOBK} from '../shared/data/mobs.js'; import {B} from '../shared/data/blocks.js';
-import {move,hits,ray,findPath,Lights} from '../shared/sim/phys.js'; import {World} from '../shared/world.js';
-const rig=(n=1,save)=>{ const out=[]; const sim=new Sim({save,send:(pid,m)=>out.push([pid,m])}); for(let i=1;i<=n;i++){ sim.join(i,{name:'P'+i}); pos(sim,i,i*2,26,8); } return {sim,out,M:sim.sys.mobs}; };
+import {move,hits,ray,findPath,Lights,groundNear} from '../shared/sim/phys.js'; import {World} from '../shared/world.js';
+const rig=(n=1,save)=>{ const out=[]; const sim=new Sim({save,send:(pid,m)=>out.push([pid,m])}); for(let i=1;i<=n;i++){ sim.join(i,{name:'P'+i}); pos(sim,i,i*2,gy(sim,i*2,8),8); } return {sim,out,M:sim.sys.mobs}; };
+const gy=(sim,x,z)=>groundNear(sim.world,x,z,sim.world.surfaceY(x,z),6,40,2)??40;
 const pos=(sim,pid,x,y,z,o={})=>sim.message(pid,{t:'pos',x,y,z,yaw:0,pitch:0,hp:20,food:20,...o});
 const run=(sim,s,f)=>{ for(let t=0;t<s;t+=.05){ sim.tick(.05); f?.(); } };
-const flat=(sim,x0,z0,r)=>{ const y=26; for(let x=x0-r;x<=x0+r;x++) for(let z=z0-r;z<=z0+r;z++){ if(sim.world.get(x,y-1,z)!==B.grass) sim.world.set(x,y-1,z,B.grass); for(let j=0;j<7;j++) if(sim.world.get(x,y+j,z)) sim.world.set(x,y+j,z,0); } return y; };
+const flat=(sim,x0,z0,r)=>{ const y=26; for(let x=x0-r;x<=x0+r;x++) for(let z=z0-r;z<=z0+r;z++){ if(sim.world.get(x,y-1,z)!==B.grass) sim.world.set(x,y-1,z,B.grass); for(let j=0;j<34;j++) if(sim.world.get(x,y+j,z)) sim.world.set(x,y+j,z,0); } return y; };
 const sane=M=>{ for(const m of M.m.values()){ assert.ok(Number.isFinite(m.x+m.y+m.z+m.hp+m.yaw),m.kind+' NaN'); assert.ok(!hits(M.w,m.x,m.y+.05,m.z,m.hw*.8,m.h*.8)||m.under||m.boss,m.kind+' steckt fest '+[m.x,m.y,m.z]); } };
 
 test('Koerper: Wand, Stufe, Kante, Strahl, Weg',()=>{
@@ -18,7 +19,7 @@ test('Koerper: Wand, Stufe, Kante, Strahl, Weg',()=>{
 });
 for(const n of [1,4]) test(`Nacht mit ${n}: Gegner kommen, bleiben gedeckelt, treffen, verschwinden morgens`,()=>{
   const {sim,out,M}=rig(n); sim.time=3*DAYLEN+DAYLEN*.63; let max=0;
-  run(sim,120,()=>{ max=Math.max(max,M.m.size); for(let i=1;i<=n;i++) pos(sim,i,i*2,26,8); }); sane(M); assert.ok(max>5&&max<=64,'max '+max); assert.ok(out.some(([,m])=>m.t==='hurt'));
+  run(sim,120,()=>{ max=Math.max(max,M.m.size); for(let i=1;i<=n;i++) pos(sim,i,i*2,gy(sim,i*2,8),8); }); sane(M); assert.ok(max>5&&max<=64,'max '+max); assert.ok(out.some(([,m])=>m.t==='hurt'));
   const big=Math.max(...out.filter(([,m])=>m.t==='mobs').map(([,m])=>JSON.stringify(m).length)); assert.ok(big<4200,'Paket '+big);
   sim.time=4*DAYLEN+5; sim.emit('dawn',{}); run(sim,30); assert.equal([...M.m.values()].filter(m=>!m.cfg.peaceful).length,0);
 });
