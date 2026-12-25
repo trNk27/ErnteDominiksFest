@@ -11,25 +11,32 @@ import * as env from './env.js';
 import * as terrain from './terrain.js';
 import * as sky from './sky.js';
 import * as post from './post.js';
+import * as photos from './photos.js';
+import * as fx from './fx.js';
+import * as hand from './hand.js';
+import * as marks from './marks.js';
+import * as icons from './icons.js';
+import {itemMesh,tile,dominikIcon} from './items3d.js';
 import {B} from '../../shared/data/blocks.js';
 let G, q='hoch', usePost=true, frameNo=0;
 const Q={niedrig:{radius:5,fancy:0,shadow:0,samples:0,post:false,refl:0,px:1,view:.62,clouds:true},mittel:{radius:9,fancy:1,shadow:1536,samples:0,post:true,refl:0,px:1.25,view:.9,clouds:true},hoch:{radius:12,fancy:2,shadow:2048,samples:4,post:true,refl:.5,px:2,view:1,clouds:true}};
 const ALIAS={low:'niedrig',medium:'mittel',high:'hoch'};
 let refl=null, shakeT=0, shakeS=0;
-export function init(g){ G=g; const T=THREE;
+export async function init(g){ G=g; const T=THREE;
   q=G.TOUCH?'niedrig':'hoch'; const R=G.renderer=new T.WebGLRenderer({antialias:!G.TOUCH,powerPreference:'high-performance'}); document.body.prepend(R.domElement);
   R.toneMapping=T.NeutralToneMapping; R.toneMappingExposure=1.08; R.shadowMap.type=T.PCFShadowMap; R.info.autoReset=false; if(/SwiftShader|llvmpipe/i.test(name(R))) R.debug.checkShaderErrors=true;
   G.scene=new T.Scene(); G.camera=new T.PerspectiveCamera(74,1,.09,1100); G.scene.add(G.camera); G.camera.layers.enable(1);   // Ebene 1: nicht in Spiegelungen
-  const nop=()=>{}; G.gfx={icon:()=>'',itemMesh:()=>new T.Object3D(),tile:()=>null,fx:nop,crack:nop,outline:nop,hand:{swing:nop,use:nop,eat:nop},stats:terrain.stats,
-    shake(s=1){ shakeS=Math.max(shakeS,Math.min(2.5,s)); }, trip(v){ post.comp.trip.value=Math.max(0,Math.min(1,v||0)); if(!usePost||!cfg().post) R.domElement.style.filter=v>.01?`hue-rotate(${U.uTime.value*70%360|0}deg) saturate(${1+v*1.6})`:''; }, hurt(v){ post.comp.hurt.value=v; },
+  const urls=new Map(); G.gfx={icon(id){ let u=urls.get(id); if(u===undefined){ const c=icons.canvas(String(id)); u=c?c.toDataURL():''; urls.set(id,u); } return u; },itemMesh,tile,fx:fx.fx,crack:marks.crack,outline:marks.outline,hand:{swing:hand.swing,use:hand.use,eat:hand.eat},lightAt:terrain.lightAt,stats:terrain.stats,
+    shake(s=1){ if(!G.settings?.ruhig) shakeS=Math.max(shakeS,Math.min(1.2,s)); }, trip(v){ if(G.settings?.ruhig) v*=.35; post.comp.trip.value=Math.max(0,Math.min(1,v||0)); if(!usePost||!cfg().post) R.domElement.style.filter=v>.01?`hue-rotate(${U.uTime.value*70%360|0}deg) saturate(${1+v*1.6})`:''; }, hurt(v){ post.comp.hurt.value=v; },
     get quality(){ return q; }, set quality(v){ v=ALIAS[v]||v; if(!Q[v]||v===q) return; q=v; apply(); }, get fancy(){ return cfg().fancy; }, get radius(){ return cfg().radius; }, get view(){ return cfg().view; }, get clouds(){ return cfg().clouds; } };
   usePost=post.supported(R); env.init(G); terrain.init(G); sky.init(G); apply(true);
-  const rs=()=>{ R.setPixelRatio(Math.min(devicePixelRatio||1,cfg().px)); R.setSize(innerWidth,innerHeight); G.camera.aspect=innerWidth/innerHeight; G.camera.updateProjectionMatrix(); }; addEventListener('resize',rs); G.gfx.resize=rs; rs(); }
+  const rs=()=>{ R.setPixelRatio(Math.min(devicePixelRatio||1,cfg().px)); R.setSize(innerWidth,innerHeight); G.camera.aspect=innerWidth/innerHeight; G.camera.updateProjectionMatrix(); }; addEventListener('resize',rs); G.gfx.resize=rs; rs(); G.gfx.photo=photos.photo; await photos.init(G); icons.override('dominik',dominikIcon(photos.put)); fx.init(G); hand.init(G); marks.init(G);
+  const set=s=>{ if(!s) return; if(s.grafik) G.gfx.quality=s.grafik; }; G.listen('settings',set); G.listen('booted',()=>set(G.settings)); G.listen('ate',()=>hand.eat(.15)); }
 const cfg=()=>Q[q];
 function name(R){ try{ const x=R.getContext(), e=x.getExtension('WEBGL_debug_renderer_info'); return e?x.getParameter(e.UNMASKED_RENDERER_WEBGL):''; }catch(e){ return ''; } }
 function apply(first){ const c=cfg(), R=G.renderer, s=env.env.sun; R.shadowMap.enabled=!!c.shadow; s.castShadow=!!c.shadow; if(c.shadow){ s.shadow.map?.dispose(); s.shadow.map=null; s.shadow.mapSize.set(c.shadow,c.shadow); const k=s.shadow.camera, e=c.shadow>1600?74:56; k.left=k.bottom=-e; k.right=k.top=e; k.near=1; k.far=360; k.updateProjectionMatrix(); s.shadow.bias=-.0006; s.shadow.normalBias=.04; s.shadow.radius=1.5; } U.uShadowOn.value=0;
   if(!c.refl&&refl){ refl.dispose(); refl=null; terrain.reflU.uReflOn.value=0; } if(!c.post) post.dispose(); if(!first){ G.gfx.resize(); terrain.remesh(); G.scene.traverse(o=>{ if(o.material&&!o.material.isShaderMaterial) o.material.needsUpdate=true; }); } }
-export function update(g,dt){ env.update(G,dt); const c=G.camera.position; env.env.under=!!G.world&&G.world.get(c.x,c.y,c.z)===B.water&&c.y-Math.floor(c.y)<(G.world.get(c.x,c.y+1,c.z)===B.water?2:.86); U.uUnder.value=env.env.under?1:0; terrain.update(G,dt); sky.update(G,dt);
+export function update(g,dt){ env.update(G,dt); const c=G.camera.position; env.env.under=!!G.world&&G.world.get(c.x,c.y,c.z)===B.water&&c.y-Math.floor(c.y)<(G.world.get(c.x,c.y+1,c.z)===B.water?2:.86); U.uUnder.value=env.env.under?1:0; terrain.update(G,dt); sky.update(G,dt); photos.update(G,dt); hand.update(G,dt); fx.update(G,dt);
   if(shakeS>0){ shakeT+=dt*46; shakeS=Math.max(0,shakeS-dt*(1.6+shakeS)); } }
 // ---- Sonnenschatten: Ausschnitt um den Blick, auf Schattenpixel gerastet, damit nichts kriecht
 const Z=new THREE.Vector3(), X=new THREE.Vector3(), Y=new THREE.Vector3(), C=new THREE.Vector3(), F=new THREE.Vector3(), UP=new THREE.Vector3(0,1,0), LD=new THREE.Vector3(0,1,0);
