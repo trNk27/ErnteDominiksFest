@@ -51,7 +51,7 @@ void main(){
   float d=length(vW-uCam), sh=(ndl>0.&&vL.x>.5&&d<150.)?shadowAt(vW,vN>=6u?vec3(0,.5,0):n):1.;
   vec3 col=al*lit(n,vL.x,vL.y,vL.z,ndl,sh);
   if(fol) col+=al*uSunCol*pow(max(dot(V,uSunDir),0.),5.)*.55*sh*smoothstep(.6,1.,vL.x);
-  if(glow>0u){ float l=max(al.r,max(al.g,al.b)); if(glow==1u) col+=al*smoothstep(.45,.9,l)*(1.1+.35*sin(T*2.+float(h&7u))); else if(glow==2u){ float w=1.; if((vB&255u)>=DANCE0&&(vB&255u)<DANCE1) w=.35+.9*step(.5,fract(sin(float(h&255u)+floor(T*2.4))*43.7)); col+=al*l*l*(.7+1.5*uNight+.5*vL.y)*w; } else col+=al*(1.5+.35*sin(T*.9+vO.x*.5+vO.z*.7)); }
+  if(glow>0u){ float l=max(al.r,max(al.g,al.b)); if(glow==1u) col+=al*smoothstep(.45,.9,l)*(1.1+.35*sin(T*2.+float(h&7u))); else if(glow==2u){ float w=1.; if((vB&255u)>=DANCE0&&(vB&255u)<DANCE1) w=.35+.9*step(.5,fract(sin(float(h&255u)+floor(T*2.4))*43.7)); col+=al*l*l*(.7+1.5*uNight+.5*vL.y)*w; } else col=al*al*vec3(1.25,.95,.7)*(1.15+.25*sin(T*.9+vO.x*.5+vO.z*.7))+al*.10; }
   gl_FragColor=vec4(fogged(col,vW),1.);`+OUT+`
 }`;
 const WVERT=`attribute uvec2 aD; uniform float uTime;
@@ -76,7 +76,7 @@ void main(){ vec3 w=aP.xyz/8.; vNo=NR[int(aP.w+.5)]; vW=w; vC=vec4(pow(aC.rgb,ve
 const FFRAG=`varying vec3 vW; varying vec4 vC; flat varying vec3 vNo; uniform sampler2D uMask;`+SKY+HASH+LIGHT+WATERF+`
 void main(){ if(vW.y<uClip) discard; vec2 c=(vW.xz-vNo.xz*.05+256.)/512.; if(c.x>0.&&c.y>0.&&c.x<1.&&c.y<1.&&texture2D(uMask,c).r>.5) discard; vec3 V=normalize(vW-uCam); vec3 col;
   if(abs(vC.a-.502)<.02){ col=water(vW,V,8.,0.,vec2(1.,0.),1.).rgb; }
-  else{ vec3 al=vC.rgb*(.90+.2*vn(floor(vW.xz)*.5)+(h12(floor(vW.xz)+floor(vW.y))-.5)*.10); col=al*lit(vNo,1.,0.,1.,max(dot(vNo,uSunDir),0.),1.); if(vC.a>.9) col+=al*1.6; else if(vC.a>.55) col+=al*(.2+2.2*uNight); }
+  else{ vec3 al=vC.rgb*(.90+.2*vn(floor(vW.xz)*.5)+(h12(floor(vW.xz)+floor(vW.y))-.5)*.10); col=al*lit(vNo,1.,0.,1.,max(dot(vNo,uSunDir),0.),1.); if(vC.a>.9) col=al*vec3(1.15,.8,.6); else if(vC.a>.55) col+=al*(.2+2.2*uNight); }
   gl_FragColor=vec4(fogged(col,vW),1.);`+OUT+`}`;
 const DVERT=UNPACK+`varying vec2 vUv; varying vec3 vO; flat varying uint vB; flat varying uint vN; void main(){ vec3 p,w; uint nI,b; unpack(p,w,nI,b); vO=w; vB=b; vN=nI; vUv=vec2(float((b>>22)&1u),1.-float((b>>23)&1u)); w=bend(w,nI,b); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`;
 const DFRAG=`#include <packing>

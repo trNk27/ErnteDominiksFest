@@ -12,8 +12,9 @@ const KEY=[ // nach Sonnenhoehe
   {e:.32,c:k([1.75,1.42,1.00],[.36,.44,.62],[.25,.24,.20],[.52,.72,.92],[.055,.20,.62],[.42,.33,.18])},
   {e:1,c:k([1.85,1.62,1.28],[.38,.48,.68],[.28,.27,.22],[.46,.70,.94],[.045,.18,.62],[.26,.24,.18])}];
 // Gegend faerbt Dunst und Umgebung, x: Sichtweite in Bloecken
-const LAND={tal:{t:[1,1,1],x:330},schnee:{t:[.98,1.02,1.08],x:230},wueste:{t:[1.16,1.0,.80],x:300},sumpf:{t:[.84,1.0,.78],x:120},glut:{t:[1.18,.78,.62],x:150}};
-const cur={t:V([1,1,1]),x:330,mist:0}, o=Array.from({length:6},()=>new THREE.Vector3()), RED=V([1.35,.42,.40]);
+// h, z: eigene Himmelsfarben (Horizont, Zenit) bei Tag, k wie stark sie ueberwiegen
+const LAND={tal:{t:[1,1,1],x:330,h:[.5,.7,.92],z:[.05,.19,.62],k:0},schnee:{t:[.98,1.02,1.08],x:230,h:[.74,.85,.95],z:[.17,.36,.66],k:.6},wueste:{t:[1.14,1.0,.82],x:290,h:[.95,.74,.48],z:[.11,.30,.60],k:.7},sumpf:{t:[.86,1.0,.80],x:125,h:[.40,.50,.36],z:[.13,.24,.25],k:.8},glut:{t:[1.12,.80,.66],x:170,h:[.66,.27,.15],z:[.13,.07,.10],k:.88}};
+const cur={t:V([1,1,1]),h:V([.5,.7,.92]),z:V([.05,.19,.62]),k:0,x:330,mist:0}, o=Array.from({length:6},()=>new THREE.Vector3()), RED=V([1.35,.42,.40]);
 export const env={sunE:1,ang:0,night:0,dayF:1,blood:0,biome:'tal',under:false};
 export function init(G){
   env.hemi=new THREE.HemisphereLight(0xffffff,0x888888,1); env.sun=new THREE.DirectionalLight(0xffffff,1); G.scene.add(env.hemi,env.sun,env.sun.target);
@@ -28,7 +29,7 @@ export function update(G,dt){
   env.night=THREE.MathUtils.smoothstep(-e,-.02,.22); U.uNight.value=env.night; env.dayF=1-env.night;
   env.blood+=((G.world&&G.blood&&t>.55?1:0)*env.night-env.blood)*Math.min(1,dt*.8);
   if((tb-=dt)<0&&G.world){ tb=.5; const c=G.camera.position; env.biome=G.world.biomeAt(c.x,c.z); }
-  const L=LAND[env.biome], g=Math.min(1,dt*.55); cur.t.lerp(tmp.set(...L.t),g); cur.x+=(L.x-cur.x)*g;
+  const L=LAND[env.biome], g=Math.min(1,dt*.55); cur.t.lerp(tmp.set(...L.t),g); cur.x+=(L.x-cur.x)*g; cur.h.lerp(tmp.set(...L.h),g); cur.z.lerp(tmp.set(...L.z),g); cur.k+=(L.k-cur.k)*g; { const l=Math.max(o[3].x,o[3].y,o[3].z)/.93, k=cur.k*THREE.MathUtils.smoothstep(e,-.12,.3); o[3].lerp(tmp.copy(cur.h).multiplyScalar(l),k); o[4].lerp(tmp.copy(cur.z).multiplyScalar(l),k); }
   for(const j of [1,3]) o[j].multiply(cur.t); o[4].lerp(tmp.copy(o[4]).multiply(cur.t),.6);
   if(env.blood>.01) for(let j=0;j<5;j++) o[j].lerp(tmp.copy(o[j]).multiply(RED).multiplyScalar(j===3?2.2:1.25),env.blood);
   if(e<-.02) U.uSunDir.value.set(-dir.x,Math.abs(dir.y)+.25,-dir.z*.4+.3).normalize(); else U.uSunDir.value.copy(dir).setY(Math.max(.12,dir.y)).normalize();
