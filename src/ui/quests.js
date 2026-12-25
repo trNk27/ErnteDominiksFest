@@ -4,7 +4,7 @@ import {STEPS,CHAPTERS,DAILY,dailyPay} from '../../shared/data/quests.js';
 import {BLOCKS,B} from '../../shared/data/blocks.js';
 import {TRADES} from '../../shared/data/economy.js';
 import {read,write} from '../core/save.js';
-import {portrait} from './portraits.js';
+import {busy} from './hud.js'; import {portrait} from './portraits.js';
 import {guestPos} from '../../shared/sim/orders.js';
 let G,box,tipEl,t=0,target=null,seen,tipQ=[],tipOn=null,cur=-1;
 const how=s=>typeof s.how==='string'?s.how:s.how?.[G.TOUCH?'t':'m']||'';
@@ -36,4 +36,4 @@ export function update(g,dt){ if(!G.running||!G.world) return; const s=STEPS[G.t
   if((t+=dt)>1.2){ t=0; target=s?.to?resolve(s.to):null; const l=G.dayT; if(l>.5&&l<.62) G.once('abend','Bald wird es dunkel. Stell Fackeln auf und bleib am Festplatz, oder leg dich in ein Bett.'); if(G.night) G.once('nacht','Die Bennis kommen! Sie meiden Licht. Mitspieler am Boden kannst du aufhelfen.'); if(G.player.food<8) G.once('hunger','Du wirst hungrig. Nimm etwas zu essen in die Hand und halte die rechte Maustaste.'.replace('halte die rechte Maustaste',G.TOUCH?'tippe auf „Essen“':'halte die rechte Maustaste')); }
   if(s?.to==='guest'&&target){ const n=resolve('guest'); if(n) target=n; }
   if(target) G.marks.set('quest',{...target,gl:'down',col:'#ffd257',near:2.2}); else G.marks.del('quest');
-  if(!tipOn&&tipQ.length&&!G.ui.isOpen()){ tipOn=tipQ.shift(); fill(tipEl,portrait(tipOn[1]||'dominik'),h('span',tipOn[0])); tipEl.classList.add('on'); setTimeout(()=>{ tipEl.classList.remove('on'); setTimeout(()=>tipOn=null,1200); },6500); } }
+  if(!tipOn&&tipQ.length&&!G.ui.isOpen()&&!busy()){ tipOn=tipQ.shift(); fill(tipEl,portrait(tipOn[1]||'dominik'),h('span',tipOn[0])); tipEl.classList.add('on'); setTimeout(()=>{ tipEl.classList.remove('on'); setTimeout(()=>tipOn=null,1200); },6500); } }

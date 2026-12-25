@@ -25,7 +25,7 @@ export function init(g){ G=g; cv=G.renderer.domElement;
   addEventListener('mousemove',e=>{ if(document.pointerLockElement!==cv||Math.abs(e.movementX)>400||Math.abs(e.movementY)>400) return; look(e.movementX*.0023,e.movementY*.0023); });
   document.addEventListener('pointerlockchange',()=>{ const on=document.pointerLockElement===cv; G.input.locked=on; if(on){ wantLock=false; cv.focus?.(); } else { M.primary=M.secondary=false; if(G.running&&!G.ui.isOpen()&&!wantLock&&!G.social?.busy()) G.ui.open('pause'); } resume(); });
   G.listen('start',()=>{ if(!G.TOUCH) lock(); resume(); }); G.listen('ui',()=>setTimeout(resume,0)); G.listen('stop',()=>{ release(); resume(); });
-  buildTouch();
+  G.listen('booted',buildTouch);
 }
 const look=(x,y)=>{ const s=G.settings?.maus??1; G.input.look.x+=x*s; G.input.look.y+=y*s*(G.settings?.inverty?-1:1); };
 let note; function resume(){ if(!note){ note=h('button#resume',{type:'button',onclick:lock},'Klicken zum Weiterspielen'); G.uiRoot.append(note); } note.classList.toggle('on',!G.TOUCH&&G.running&&!G.ui.isOpen()&&!G.input.locked&&!G.social?.busy()); }

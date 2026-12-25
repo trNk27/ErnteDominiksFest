@@ -29,9 +29,9 @@ export function init(g){ G=g; setG(G); settings.init(G);
   addEventListener('keydown',e=>{ if(!cur) return; const typing=/^(INPUT|TEXTAREA)$/.test(e.target.tagName)&&!/^(range|checkbox)$/.test(e.target.type);
     if(e.code==='Escape'||!typing&&e.code==='KeyE'&&!cur.keys.length){ e.preventDefault(); e.stopImmediatePropagation(); return G.ui.close(); }
     for(const f of cur.keys) if(!typing&&f(e)){ e.preventDefault(); e.stopImmediatePropagation(); return; } },true);
-  G.ui.define('pause',{titel:'Pause',cls:'small',build(w){ const leave=()=>{ G.ui.close(true); G.stop(); };
+  G.ui.define('pause',{titel:'Pause',cls:'small',build(w){ G.paused=!G.net.online(); w.done(()=>G.paused=false); const leave=()=>{ G.ui.close(true); G.stop(); };
     const main=()=>{ w.title('Pause'); fill(w.body,h('div.menu',btn('Weiterspielen',()=>G.ui.close(),'big',{'data-focus':''}),btn('Einstellungen',()=>sub('Einstellungen',settings.form(G)),'plain'),btn(G.TOUCH?'Bedienung':'Tasten',()=>sub(G.TOUCH?'Bedienung':'Tasten',settings.keyHelp(G)),'plain'),btn('Speichern und zum Startbild',leave,'plain')),
-      h('p.note',G.net.online()?'Die Welt läuft weiter, während du hier bist.':'Auch hier läuft die Welt weiter. Am sichersten bist du im Licht.')); w.body.querySelector('button').focus(); };
+      h('p.note',G.net.online()?'Die Welt läuft weiter, während du hier bist.':'Das Spiel ist angehalten.')); w.body.querySelector('button').focus(); };
     const sub=(t,...k)=>{ w.title(t); fill(w.body,k,h('div.foot',btn('Zurück',main,'plain'))); }; main(); }});
   for(const p of PARTS) p.init?.(G);
   G.listen('faces',()=>{ setIcon('dominik',portraits.fruitUrl()); hud.redraw(); if(G.running) G.emit('quests',G.team.quests); }); portraits.init(G);

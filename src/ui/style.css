@@ -171,3 +171,4 @@ html.ruhig *,html.ruhig *:before,html.ruhig *:after{animation-duration:.01s!impo
 .logo{position:relative}.sonne{position:absolute;right:-6px;top:26px;--s:clamp(130px,17vw,236px);z-index:3;transform:rotate(5deg)}.sonne .por{--s:inherit}.logo h1{position:relative;z-index:2}
 @media (max-width:760px){.sonne{position:static;transform:none;display:grid;place-items:center;--s:112px;margin-bottom:-6px}.kopf{--s:48px}.rede .por{--s:60px}.rede p{font-size:14.5px}.gross .por.gast{--s:104px}.ziel .karte .por{--s:36px}.fertig .por.riesig{--s:120px}}
 @media (max-height:520px){.gross .por.gast{--s:84px;margin-bottom:-10px}.rede .por{--s:54px}.rede{margin-bottom:9px}.ziel .karte .por{--s:36px}.fertig .por.riesig{--s:96px}.kopf{--s:44px}.sonne{--s:120px}.tipp .por{--s:36px}}
+@media (max-height:520px){.ics span{width:62px;font-size:10px;padding:3px}.ics .ic{width:26px;height:26px}.ics{margin-top:5px;gap:4px}.ribbon span{font-size:12.5px}}

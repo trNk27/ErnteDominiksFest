@@ -1,17 +1,11 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import {Sim,DAYLEN} from '../shared/sim/sim.js';
+import {DAYLEN} from '../shared/sim/sim.js';
 import {B} from '../shared/data/blocks.js';
 import {RECIPES} from '../shared/data/recipes.js';
 import {ITEMS} from '../shared/data/items.js';
 import {PRICES,SHOP,UPGRADES,TRADES,LEVELS} from '../shared/data/economy.js';
 import {STEPS} from '../shared/data/quests.js';
-let R=0; const rid=()=>'test'+(++R).toString().padStart(6,'0');
-export function rig(save,players=1){ const out=[]; const sim=new Sim({save,send:(pid,m)=>out.push([pid,JSON.parse(JSON.stringify(m))])}); for(let i=1;i<=players;i++) sim.join(i,{name:'P'+i});
-  const last=(t,pid)=>out.filter(([p,m])=>m.t===t&&(pid==null||p===pid)).at(-1)?.[1];
-  const ask=(pid,m)=>{ const r=rid(); sim.message(pid,{...m,rid:r}); return out.filter(([p,x])=>p===pid&&x.rid===r).at(-1)?.[1]; };
-  const at=(pid,o)=>Object.assign(sim.players.get(pid),{x:o.x,y:o.y,z:o.z,ready:true});
-  const run=(s,d=.1)=>{ for(let t=0;t<s;t+=d) sim.tick(d); };
-  return {sim,out,last,ask,at,run}; }
+import {rig} from './rig.mjs';
 const guest=(r,item='compote',o={})=>{ const s=r.sim.sys.orders; s.l=[{id:99,k:'normal',look:'kunde1',nm:'Rosi',slot:0,st:'wait',t0:r.sim.time,pat:100,max:100,want:[[item,0]],q:1,...o}]; return 99; };
 
 test('Tabellen passen zusammen',()=>{
