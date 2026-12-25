@@ -134,6 +134,8 @@ crop('lotus','#4a9a70',(p,r,g)=>{ p.ell(8,13.5,7,2.2,[g[1],g[2],g[3]]); const c=
 const tuft=(n,c,s)=>t(n,(p,r)=>{ const R=ramp(c,6,.7); for(let k=0;k<64;k++){ const a=r()*6.283,d=Math.sqrt(r())*7.2,x=8+Math.cos(a)*d,y=8+Math.sin(a)*d,b=Math.max(0,Math.min(5,(3.2-(y-8)*.28+(r()-.5)*2.6)|0)); p.rect(x,y,2,1,R[b]); p.set(x+(r()<.5?0:1),y+1,R[Math.max(0,b-1)]); } },{v:2});
 tuft('leaftuft','#5aa03a',1); tuft('needletuft','#2f7350',2); tuft('blossomtuft','#f5abc9',3); tuft('birchtuft','#97c24a',4); tuft('goldtuft','#eba638',5); tuft('swamptuft','#64783a',6);
 for(let s=0;s<8;s++) t('crack'+s,p=>{ const r=rnd(77); for(let k=0;k<3+s;k++){ let x=8,y=8,a=k*2.4+r()*.8; for(let q=0;q<2+s*1.1;q++){ p.set(x,y,[12,10,14,230]); if(s>3&&q&1) p.set(x+1,y,[12,10,14,150]); a+=(r()-.5)*1.2; x+=Math.cos(a)*1.25; y+=Math.sin(a)*1.25; } } });
+// Der Dominik: Schale; das Gesicht kommt als eigenes Bild (photos.js), 'dface' ist nur sein Platzhalter
+t('peel',(p)=>{ p.noise(ramp('#f28a24',5,.4),601,{n:3,g:.35}); for(const [x,y] of [[3,4],[11,3],[7,9],[13,12],[4,13]]) p.set(x,y,'#ffd08a'); }); t('dface',p=>p.rect(0,0,16,16,'#f28a24'));
 export const NTILE=L;
 // Block -> [oben, Seite, unten]
 const F={grass:['grass','grassside','dirt'],log:['logtop','log','logtop'],pinelog:['pinelogtop','pinelog','pinelogtop'],cherrylog:['cherrylogtop','cherrylog','cherrylogtop'],deadlog:['deadlogtop','deadlog','deadlogtop'],birchlog:['birchlogtop','birchlog','birchlogtop'],palmlog:['palmlogtop','palmlog','palmlogtop'],

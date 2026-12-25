@@ -6,7 +6,7 @@ const C=(r,g,b)=>new THREE.Color().setRGB(r,g,b,THREE.LinearSRGBColorSpace);
 export const U={
   uTime:{value:0},uSun:{value:new THREE.Vector3(0,1,0)},uSunDir:{value:new THREE.Vector3(0,1,0)},uSunCol:{value:C(1,1,1)},uAmbA:{value:C(.5,.6,.9)},uAmbB:{value:C(.3,.3,.3)},uHor:{value:C(.6,.8,.95)},uZen:{value:C(.15,.35,.8)},uGlow:{value:C(1,.6,.3)},
   uTorch:{value:C(1.9,1.02,.42)},uFog:{value:new THREE.Vector4(300,.0,24,0)},uCam:{value:new THREE.Vector3()},uClip:{value:-1e3},uUnder:{value:0},uNight:{value:0},uWet:{value:0},
-  uShadow:{value:null},uShadowM:{value:new THREE.Matrix4()},uShadowOn:{value:0},uAtlas:{value:null},uTint:{value:null},uMask:{value:null},uSway:{value:1},uMin:{value:.02},
+  uShadow:{value:null},uShadowM:{value:new THREE.Matrix4()},uShadowOn:{value:0},uAtlas:{value:null},uTint:{value:null},uFace:{value:null},uMask:{value:null},uSway:{value:1},uMin:{value:.02},
 };
 export const SKY=`
 uniform vec3 uSun,uSunDir,uSunCol,uAmbA,uAmbB,uHor,uZen,uGlow,uTorch,uCam; uniform vec4 uFog; uniform float uTime,uUnder,uNight,uMin,uClip;
