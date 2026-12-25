@@ -30,6 +30,7 @@ export function step(dt,i){
     p.vy=Math.max(-42,p.vy-GRAV*dt); if(p.onGround) p.launched=false;
   }
   const v0=p.vy, air=!p.onGround, y0=p.y; p.kx*=Math.exp(-dt*(p.onGround?7:3)); p.kz*=Math.exp(-dt*(p.onGround?7:3));
+  if(!fly&&!p.hook) for(const m of G.ents.mobs.values()){ if(m.dead||m.under||m.cfg.peaceful||p.y>m.y+m.h||p.y+1.8<m.y) continue; const r=m.hw+.75,dx=p.x-m.x,dz=p.z-m.z,d=Math.hypot(dx,dz)||.01; if(d<r){ const f=(r-d)*Math.min(1,dt*9)/dt/d; p.kx+=(dx*f-p.kx)*.3; p.kz+=(dz*f-p.kz)*.3; } }   // nicht in einem Kopf stehen
   move(w,p,(p.vx+p.kx)*dt,p.vy*dt,(p.vz+p.kz)*dt,{step:p.hook?0:1.01,sneak:p.sneaking&&p.vy<=0});
   if(p.hitY) p.vy=0; if(p.hitX) p.kx=0; if(p.hitZ) p.kz=0;
   if(p.fall===undefined||p.y>p.fall||p.inWater||fly||p.hook) p.fall=p.y;

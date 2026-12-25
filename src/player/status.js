@@ -25,9 +25,13 @@ export function init(g){ G=g; p=G.player;
     if(it.trip){ p.trip=it.trip; G.net.send({t:'trip'}); }
     G.sfx(it.drink?'drink':'eat',{vol:.6,net:true}); G.gfx.fx('crumbs',p.x-Math.sin(p.yaw)*.4,p.y+1.4,p.z-Math.cos(p.yaw)*.4,{n:8,item:id}); G.emit('ate',{id,q}); return true; };
   p.equip=i=>{ const s=G.inv.slots[i]; if(!ITEMS[s?.id]?.armor) return false; G.inv.takeSlot(i,1); const old=p.armor; p.armor=s.id; if(old) G.inv.give(old,1); G.sfx('equip',{vol:.6}); G.inv.changed(); return true; };
-  G.blockUse.bed={hint:()=>G.dayT>=.58&&G.dayT<.95?'Schlafen':'Hier wieder aufwachen',open:c=>{ localStorage.setItem(bedKey(),JSON.stringify([c.x,c.y,c.z]));
-    if(!(G.dayT>=.58&&G.dayT<.95)) return p.say('Dein Schlafplatz ist gemerkt. Schlafen geht ab dem Abend.'); if(near(9)) return p.say('Zu nah lauern Bennis. So schläft niemand.','schlecht');
-    p.sleep={...c,from:[p.x,p.y,p.z]}; p.x=c.x+.5; p.z=c.z+.5; p.y=c.y+1; p.vx=p.vy=p.vz=0; G.net.send({t:'bed',on:true}); }};
+  // Das Fenster dazu kommt aus src/ui; hier nur, was den Koerper angeht. aim.js ruft es vor dem Fenster.
+  const evening=()=>G.dayT>=.58&&G.dayT<.95;
+  p.bedHint=()=>evening()?'Schlafen':'Hier wieder aufwachen';
+  p.bed=(c,open)=>{ localStorage.setItem(bedKey(),JSON.stringify([c.x,c.y,c.z]));
+    if(!evening()) return p.say('Dein Schlafplatz ist gemerkt. Schlafen geht ab dem Abend.'); if(near(9)) return p.say('Zu nah lauern Bennis. So schläft niemand.','schlecht');
+    p.sleep={...c,from:[p.x,p.y,p.z]}; p.x=c.x+.5; p.z=c.z+.5; p.y=c.y+1; p.vx=p.vy=p.vz=0; if(open) open(c); else G.net.send({t:'bed',on:true}); };
+  G.net.on('beds',m=>{ if(p.sleep){ if(m.l.includes(G.pid)) p.sleep.in=true; else if(p.sleep.in) wake(true); } });
   G.net.on('slept',()=>{ if(p.sleep) wake(true); p.hp=Math.min(p.maxhp,p.hp+10); });
   G.net.on('hurt',m=>{ if(m.zone&&!p.onGround&&!p.inWater) return; p.hurt(m.dmg,m.by,{kx:m.kx,ky:m.ky,kz:m.kz,burn:m.burn,slow:m.slow,m:m.m,pure:m.zone,quiet:m.zone&&Math.random()<.5}); });
   G.net.on('push',m=>{ if(p.dead||p.downT>0) return; const f=.32; p.kx+=(m.x-p.kx)*f; p.kz+=(m.z-p.kz)*f; });
@@ -52,7 +56,7 @@ export function update(dt,i){
   regT+=dt; const full=p.food>=14, need=p.has('regen')?1.1:full?3.2:p.food>=6?7:1e9; if(regT>need&&p.hp<p.maxhp){ regT=0; p.heal(1); if(!p.has('regen')) p.food=Math.max(0,p.food-.25); }
   if(p.food<=0){ starT+=dt; if(starT>5){ starT=0; if(p.hp>3) p.hurt(1,'hunger',{pure:1,quiet:1}); } }
   const w=G.world, b0=w.get(p.x,p.y+.1,p.z), b1=w.get(p.x,p.y+1,p.z);
-  if(b0===B.lava||b1===B.lava){ lavT-=dt; p.burn=4; if(lavT<=0){ lavT=.5; p.hurt(4,'lava',{pure:1}); p.vy=Math.max(p.vy,5); } signal('lava',true); } else{ lavT=0; signal('lava',false); }
+  lavT-=dt; if(b0===B.lava||b1===B.lava){ p.burn=4; if(lavT<=0){ lavT=.6; p.hurt(4,'lava',{pure:1}); p.vy=Math.max(p.vy,5); } signal('lava',true); } else signal('lava',false);
   if(p.inWater) p.burn=0; if(p.burn>0){ p.burn-=dt; burT-=dt; if(burT<=0){ burT=.8; p.hurt(1,'feuer',{pure:1}); G.gfx.fx('flame',p.x,p.y+1,p.z,{n:5}); } signal('fire',true); } else signal('fire',false);
   cacT-=dt; if(cacT<=0){ let t=0; for(const [a,c,y] of [[.36,0,.4],[-.36,0,.4],[0,.36,.4],[0,-.36,.4],[0,0,-.1]]) t=t||BLOCKS[w.get(p.x+a,p.y+y,p.z+c)].id==='cactus'; if(t){ cacT=.6; p.hurt(1,'kaktus',{pure:1}); } else if(b0===B.spikes&&!p.sneaking&&Math.hypot(p.vx,p.vz)>1){ cacT=.7; p.hurt(1,'stacheln',{pure:1}); } }
   if(p.headWet){ p.air=Math.max(0,p.air-dt/(p.has('swim')?40:16)); if(p.air<=0&&(airT-=dt)<=0){ airT=1.1; p.hurt(2,'ertrunken',{pure:1}); } } else p.air=Math.min(1,p.air+dt/2); signal('air',p.air<.99&&p.headWet,1-p.air);

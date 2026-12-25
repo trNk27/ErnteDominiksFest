@@ -32,7 +32,7 @@ export function update(i){
 }
 function block(b,id,it,p){
   const c={x:b.x,y:b.y,z:b.z}, d=BLOCKS[b.n], t={kind:'block',cell:c,face:b.face,n:b.n,id:d.id,dist:b.dist,hint:'',verb:''}, act=(v,h)=>{ t.verb=v; t.hint=h||`${click()}: ${v}`; };
-  const u=d.use&&G.blockUse[d.use]; if(u&&!p.sneaking){ const h=typeof u.hint==='function'?u.hint(c):u.hint; if(h){ act(h); t.use=()=>u.open(c); return t; } }
+  const u=d.use&&G.blockUse[d.use]; if((u||d.use==='bed')&&!p.sneaking){ const bed=d.use==='bed', h=bed?p.bedHint():typeof u.hint==='function'?u.hint(c):u.hint; if(h){ act(h); t.use=()=>bed?p.bed(c,u?.open):u.open(c); return t; } }
   if(d.ripe){ act('Ernten',`${hold()}: ${d.nm} ernten`); t.harvest=true; return t; }
   if(d.crop){ if(it.water) act('Gießen'); else t.hint=G.ents.wet?.has(c.x+','+c.y+','+c.z)?`${d.nm}, gegossen`:`${d.nm}. Gießen macht schneller`; return t; }
   const up=BLOCKS[G.world.get(c.x,c.y+1,c.z)];
