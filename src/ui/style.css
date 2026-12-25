@@ -181,3 +181,5 @@ html.ruhig *,html.ruhig *:before,html.ruhig *:after{animation-duration:.01s!impo
 @media (max-width:900px){.chat{max-width:260px}}
 @media (max-width:760px){.tc{grid-template-columns:minmax(0,1fr)}.touch .compass{width:calc(100vw - 224px)}.clock>div:last-child{flex-wrap:wrap;gap:0 7px}.clock>div:last-child>*{white-space:nowrap}}
 .qs .btn .gl{filter:drop-shadow(0 0 0 #5a2c0a) drop-shadow(0 1px 0 #7a3d10)}
+.kleider{display:flex;flex-wrap:wrap;gap:4px;width:100%}.kleider button{border:0;background:none;color:var(--ink2);font:inherit;font-size:13.5px;font-weight:650;padding:4px 9px;border-radius:6px;cursor:pointer}.kleider button:hover{color:var(--ink)}.kleider button.on{background:var(--ink);color:var(--paper)}
+@media (pointer:coarse){.kleider button{padding:9px 10px}}

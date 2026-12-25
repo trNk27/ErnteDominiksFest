@@ -15,7 +15,7 @@ export const CHAPTERS=[
   {id:'a8',key:'place:bench',n:1,txt:'Stelle die Werkbank auf',how:{m:'Nimm sie in die Hand (Tasten 1–9 oder Mausrad) und drück die rechte Maustaste auf den Boden.',t:'Tippe sie unten in der Leiste an und dann auf „Setzen“.'},xp:5},
   {id:'a9',key:'craft:pick',n:1,txt:'Stelle eine Steinspitzhacke her',how:'Du brauchst 3 Steine und 2 Stöcke. In der Nähe der Werkbank kannst du viel mehr herstellen.',to:'stone',xp:8},
   {id:'a10',key:'mine:coal',n:3,txt:'Baue 3 Kohle ab',how:'Schwarze Punkte im Stein sind Kohle. Dafür brauchst du die Spitzhacke.',to:'coal',xp:6},
-  {id:'a11',key:'place:torch',n:4,txt:'Stelle 4 Fackeln um den Stand',how:'Eine Fackel machst du aus einem Stock und Kohle. Licht hält die Bennis fern.',to:'counter',xp:8},
+  {id:'a11',key:'place:torch',n:4,txt:'Stelle 4 Fackeln um den Stand',how:'Eine Fackel machst du aus einem Stock und Kohle. Bennis meiden Licht: Stell sie rund um Topf und Theke.',to:'counter',xp:8},
   {id:'a12',key:'craft:sword',n:1,txt:'Stelle ein Steinschwert her',how:'Nachts kommen die Bennis und wollen an Felder und Vorräte.',to:'bench',xp:6},
   {id:'a13',key:'night:*',n:1,txt:'Übersteht eine Nacht',how:'Bleib im Licht und schlag zurück. Gegner mit rotem Blick greifen gleich an.',to:'counter',xp:15,money:30}]},
  {nm:'Der Imbiss',steps:[
@@ -36,7 +36,8 @@ export const CHAPTERS=[
   {id:'c5',key:'mine:ironraw',n:5,txt:'Baue 5 Roheisen ab',how:'Eisen sitzt im Stein, meist tiefer als Kohle. Nimm Fackeln mit.',to:'iron',xp:20},
   {id:'c6',key:'craft:iron',n:4,txt:'Schmilz 4 Eisenbarren',how:'Öffne den Backofen und wähle „Schmelzen“. Je Barren brauchst du 1 Kohle.',to:'oven',xp:20},
   {id:'c7',key:'craft:sword_i',n:1,txt:'Schmiede ein Eisenschwert',how:'2 Eisenbarren und 1 Stock an der Werkbank.',to:'bench',xp:20},
-  {id:'c8',key:'fish:*',n:2,txt:'Angle 2 Fische',how:'Wirf die Angel aus und zieh, wenn der Schwimmer untertaucht.',to:'water',xp:20,money:60}]},
+  {id:'c8',key:'fish:*',n:2,txt:'Angle 2 Fische',how:'Wirf die Angel aus und zieh, wenn der Schwimmer untertaucht.',to:'water',xp:20,money:60},
+  {id:'c9',key:'place:spikes',n:4,txt:'Stelle 4 Stachelfallen auf',how:'4 Stöcke und 2 Steine geben 2 Fallen. Stell sie dorthin, wo die Bennis zur Theke laufen.',to:'counter',xp:20}]},
  {nm:'Das Stammlokal',steps:[
   {id:'d1',key:'level',n:4,txt:'Erreicht Stufe 4',how:'Kritiker bringen dreifachen Ruf, wenn das Gericht gut genug ist.',to:'guest',money:80},
   {id:'d2',key:'cook3:*',n:6,txt:'Koche 6 Gerichte mit drei Sternen',how:'Mitspieler können am Topf helfen: Einfach dieselbe Station öffnen.',to:'pot',xp:35},
@@ -54,6 +55,7 @@ export const CHAPTERS=[
   {id:'e7',key:'harvest:lotus',n:6,txt:'Pflückt 6 Sumpflotus',how:'Für Lotus-Sushi und Heiltee.',to:'region:sumpf',xp:50,money:250}]},
  {nm:'Die großen Bennis',steps:[
   {id:'f1',key:'level',n:6,txt:'Erreicht Stufe 6',how:'Gäste von weit her zahlen doppelt.',to:'guest',money:300},
+  {id:'f1b',key:'place:turret',n:1,txt:'Stelle eine Ballmaschine auf',how:'5 Eisenbarren, 4 Bretter und 2 Schnüre an der Werkbank. Sie wirft nachts von selbst Bälle auf Bennis.',to:'counter',xp:60},
   {id:'f2',key:'kill:boss_ice',n:1,txt:'Besiegt Schnee-Benni, den Eisigen',how:'Legt in seiner Eisarena 3 Frostkristalle auf den Altar. Nehmt Heiltee und gute Waffen mit.',to:'boss:boss_ice',xp:80},
   {id:'f3',key:'kill:boss_sand',n:1,txt:'Besiegt Pharao Benni',how:'Legt auf dem Pharaonenplatz 3 Rohgold auf den Altar.',to:'boss:boss_sand',xp:80},
   {id:'f4',key:'cook:sushi',n:3,txt:'Kocht 3 Lotus-Sushi',how:'2 Fische und 2 Sumpflotus im Kochtopf.',to:'pot',xp:60},
