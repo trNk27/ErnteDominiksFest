@@ -4,7 +4,7 @@
 import {ITEMS} from '../../shared/data/items.js';
 import * as ask from './ask.js'; import * as team from './team.js'; import * as save from './save.js';
 export const NSLOT=36, NBAR=9;
-const single=id=>{ const i=ITEMS[id]; return !!(i.tool||i.dmg&&!i.throw||i.armor||i.vehicle||i.hoe||i.water||i.rod||i.ranged); };
+const single=id=>{ const i=ITEMS[id]; return !!(i.tool||i.dmg&&!i.throw||i.armor||i.vehicle||i.hoe||i.water||i.rod||i.ranged||i.grapple||i.magnet); };
 export const stackMax=id=>single(id)?1:64;
 export function init(G){
   const slots=Array(NSLOT).fill(null); let sel=0; const ch=()=>G.emit('inv');

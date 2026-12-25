@@ -21,7 +21,7 @@ import {B} from '../../shared/data/blocks.js';
 let G, q='hoch', usePost=true, frameNo=0;
 const Q={niedrig:{radius:5,fancy:0,shadow:0,samples:0,post:false,refl:0,px:1,view:.62,clouds:true},mittel:{radius:9,fancy:1,shadow:1536,samples:0,post:true,refl:0,px:1.25,view:.9,clouds:true},hoch:{radius:12,fancy:2,shadow:2048,samples:4,post:true,refl:.5,px:2,view:1,clouds:true}};
 const ALIAS={low:'niedrig',medium:'mittel',high:'hoch'};
-let scale=1, slowT=0, slowN=0; const FIXED=!!navigator.webdriver;      // im Test feste Aufloesung
+let scale=1, slowT=0, slowN=0, paceAt=0, lastF=0, hold=0; const FIXED=!!navigator.webdriver;      // im Test feste Aufloesung
 let refl=null, shakeT=0, shakeS=0;
 export async function init(g){ G=g; const T=THREE;
   q=G.TOUCH?'niedrig':'hoch'; const R=G.renderer=new T.WebGLRenderer({antialias:!G.TOUCH,powerPreference:'high-performance'}); document.body.prepend(R.domElement);
@@ -38,14 +38,19 @@ function name(R){ try{ const x=R.getContext(), e=x.getExtension('WEBGL_debug_ren
 function apply(first){ const c=cfg(), R=G.renderer, s=env.env.sun; R.shadowMap.enabled=!!c.shadow; s.castShadow=!!c.shadow; if(c.shadow){ s.shadow.map?.dispose(); s.shadow.map=null; s.shadow.mapSize.set(c.shadow,c.shadow); const k=s.shadow.camera, e=c.shadow>1600?74:56; k.left=k.bottom=-e; k.right=k.top=e; k.near=1; k.far=360; k.updateProjectionMatrix(); s.shadow.bias=-.0006; s.shadow.normalBias=.04; s.shadow.radius=1.5; } U.uShadowOn.value=0;
   if(!c.refl&&refl){ refl.dispose(); refl=null; terrain.reflU.uReflOn.value=0; } if(!c.post) post.dispose(); if(!first){ G.gfx.resize(); terrain.remesh(); G.scene.traverse(o=>{ if(o.material&&!o.material.isShaderMaterial) o.material.needsUpdate=true; }); } }
 // Laeuft es zaeh, sinkt zuerst unauffaellig die Aufloesung
-function pace(dt){ if(FIXED||document.hidden||!G.running||dt>=.1) return; slowT+=dt; slowN++; if(slowT<2) return; const f=slowN/slowT; slowT=slowN=0; const s=f<42?Math.max(.55,scale*.86):f>57&&scale<1?Math.min(1,scale*1.06):scale; if(Math.abs(s-scale)>.01){ scale=s; G.gfx.resize(); } }
-export function update(g,dt){ pace(dt); env.update(G,dt); const c=G.camera.position; env.env.under=!!G.world&&G.world.get(c.x,c.y,c.z)===B.water&&c.y-Math.floor(c.y)<(G.world.get(c.x,c.y+1,c.z)===B.water?2:.86); U.uUnder.value=env.env.under?1:0; terrain.update(G,dt); sky.update(G,dt); photos.update(G,dt); hand.update(G,dt); fx.update(G,dt);
+function pace(){ const now=performance.now(), dt=(now-paceAt)/1000; paceAt=now; if(FIXED||document.hidden||!G.running||dt>.7){ slowT=slowN=0; return; } slowT+=dt; slowN++; if(slowT<2) return;
+  const f=slowN/slowT; slowT=slowN=0; let s=scale; const was=lastF; lastF=0;
+  if(was&&f<was*1.06){ s=Math.min(1,scale/.86); hold=30; }             // hat nichts gebracht (30-Hz-Bildschirm, Prozessor): zurueck und eine Minute Ruhe
+  else if(hold>0) hold--; else if(f<42&&scale>.56){ s=Math.max(.55,scale*.86); lastF=f; } else if(f>57&&scale<1) s=Math.min(1,scale*1.06);
+  if(Math.abs(s-scale)>.01){ scale=s; G.gfx.resize(); } }
+export function update(g,dt){ pace(); env.update(G,dt); const c=G.camera.position; env.env.under=!!G.world&&G.world.get(c.x,c.y,c.z)===B.water&&c.y-Math.floor(c.y)<(G.world.get(c.x,c.y+1,c.z)===B.water?2:.86); U.uUnder.value=env.env.under?1:0; terrain.update(G,dt); sky.update(G,dt); photos.update(G,dt); hand.update(G,dt); fx.update(G,dt);
   if(shakeS>0){ shakeT+=dt*46; shakeS=Math.max(0,shakeS-dt*(1.6+shakeS)); } }
 // ---- Sonnenschatten: Ausschnitt um den Blick, auf Schattenpixel gerastet, damit nichts kriecht
 const Z=new THREE.Vector3(), X=new THREE.Vector3(), Y=new THREE.Vector3(), C=new THREE.Vector3(), F=new THREE.Vector3(), UP=new THREE.Vector3(0,1,0), LD=new THREE.Vector3(0,1,0);
 function shadows(){ const s=env.env.sun, c=cfg(); if(!c.shadow){ U.uShadowOn.value=0; s.position.copy(G.camera.position).addScaledVector(U.uSunDir.value,100); s.target.position.copy(G.camera.position); s.target.updateMatrixWorld(); return; }
   if(LD.angleTo(U.uSunDir.value)>.011) LD.copy(U.uSunDir.value); Z.copy(LD); X.crossVectors(UP,Z).normalize(); Y.crossVectors(Z,X); const e=s.shadow.camera.right, px=e*2/c.shadow; G.camera.getWorldDirection(F); F.y*=.3; C.copy(G.camera.position).addScaledVector(F,e*.52); const a=Math.round(C.dot(X)/px)*px,b=Math.round(C.dot(Y)/px)*px,d=C.dot(Z); C.set(0,0,0).addScaledVector(X,a).addScaledVector(Y,b).addScaledVector(Z,d); s.target.position.copy(C); s.position.copy(C).addScaledVector(Z,170); s.target.updateMatrixWorld(); s.updateMatrixWorld();
-  G.renderer.shadowMap.autoUpdate=false; G.renderer.shadowMap.needsUpdate=c.shadow>1600||(frameNo&1)===0||!s.shadow.map; U.uShadow.value=s.shadow.map?.texture||null; U.uShadowM.value=s.shadow.matrix; U.uShadowOn.value=s.shadow.map?1:0; }
+  // Schatten und Spiegelung im Wechsel
+  G.renderer.shadowMap.autoUpdate=false; G.renderer.shadowMap.needsUpdate=(frameNo&1)===1||!s.shadow.map; U.uShadow.value=s.shadow.map?.texture||null; U.uShadowM.value=s.shadow.matrix; U.uShadowOn.value=s.shadow.map?1:0; }
 // ---- Spiegelung: das ganze Wasser liegt auf einer Hoehe, eine gespiegelte Kamera reicht
 const WL=24.86, vc=new THREE.PerspectiveCamera(), bias=new THREE.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
 function reflection(){ const c=cfg(), o=terrain.reflU, cam=G.camera; if(!c.refl||env.env.under||cam.position.y<WL+.2||!terrain.waterInView()){ o.uReflOn.value=0; return; } if(frameNo%2&&o.uReflOn.value) return;

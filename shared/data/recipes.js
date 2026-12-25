@@ -14,6 +14,7 @@ export const RECIPES=[
  R('bow',1,'bench',4,{stick:3,string:3}), R('arrow',8,'bench',4,{stick:2,stone:1}), R('mail_i',1,'bench',4,{iron:7}), R('alchemy',1,'bench',5,{iron:4,coal:4,log:2}),
  R('cracker',3,'bench',5,{coal:3,string:1}), R('snowball',4,'bench',5,{snow:4,frost:1}), R('gold',1,'oven',5,{goldraw:1,coal:1}),
  R('pick_d',1,'bench',7,{domin:3,gold:2}), R('axe_d',1,'bench',7,{domin:3,gold:2}), R('sword_d',1,'bench',7,{domin:3,gold:1}), R('mail_d',1,'bench',8,{domin:7,gold:2}),
+ R('bait',2,'bench',3,{meat:1,stick:1}), R('hammer',1,'bench',4,{iron:4,stick:2}), R('grapple',1,'bench',5,{iron:3,string:4}), R('magnet',1,'bench',6,{iron:5,gold:1}), R('turret',1,'bench',6,{iron:5,plank:4,string:2}),
  // Gerichte
  R('compote',1,'pot',1,{dominik:2},{mini:'stir'}), R('salad',1,'pot',1,{mushroom:2,dominik:1},{mini:'chop'}), R('bread',1,'oven',2,{wheat:3},{mini:'bake'}),
  R('tomsoup',1,'pot',2,{tomato:2,salt:1},{mini:'stir'}), R('popcorn',2,'oven',2,{corn:1,salt:1},{mini:'bake'}), R('panfry',1,'pot',3,{mushroom:2,pepper:1},{mini:'chop'}),
