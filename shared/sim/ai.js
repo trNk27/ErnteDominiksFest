@@ -10,7 +10,7 @@ const start=(m,g)=>{ m.act=g; m.wait=0; m.path=null; };
 
 // --- Angriffsfolgen
 function* strike(S,m,p,o={}){ m.st=ST.wind; face(m,p); const w=m.cfg.wind||.45; yield w*.6; face(m,p); yield w*.4;
-  m.st=ST.strike; if(S.reach(m,p,o.r||1.5)) S.hurt(p,S.dmg(m),m,{kb:o.kb||5}); yield .28; m.st=ST.idle; m.cd=o.cd||R(.5,.9); }
+  m.st=ST.strike; if(S.reach(m,p,o.r||1.75)) S.hurt(p,S.dmg(m),m,{kb:o.kb||5}); yield .28; m.st=ST.idle; m.cd=o.cd||R(.9,1.6); }
 function* toss(S,m,p,k,o={}){ m.st=o.st||ST.wind2; for(let i=0;i<(o.n||1);i++){ face(m,p); if(o.tele) S.tele({k:'aim',id:m.id,pid:p.pid,dur:o.wind}); yield i?o.gap||.3:o.wind||.5; m.st=ST.strike; S.throwAt(m,p,k,o); if(i<(o.n||1)-1) m.st=o.st||ST.wind2; }
   yield .3; m.st=ST.idle; m.cd=o.cd||2; }
 function* dash(S,m,p){ m.st=ST.wind; face(m,p); yield .42; face(m,p); const d=dist(m,p)||1,vx=(p.x-m.x)/d*11,vz=(p.z-m.z)/d*11; m.st=ST.strike; let hit=false;
@@ -37,11 +37,11 @@ function* erupt(S,m,p){ m.st=ST.burrow; const x=p.x+R(-.4,.4),z=p.z+R(-.4,.4),r=
 // --- Verhalten je Art; p kann null sein (niemand in der Naehe)
 function chase(S,m,p,dt){
   if(!p) return S.wander(m,dt); const d=dist(m,p),dy=p.y-m.y;
-  if(d<1.1+m.hw+.3&&Math.abs(dy)<2&&m.cd<=0&&sees(S,m,p)) return start(m,strike(S,m,p,m.cfg.shield?{kb:9,r:1.8}:undefined));
+  if(d<m.hw+1.7&&Math.abs(dy)<2&&m.cd<=0&&sees(S,m,p)) return start(m,strike(S,m,p,m.cfg.shield?{kb:9,r:2}:undefined));
   // Unerreichbar oben? Dann fliegt eben der Ball.
   if(dy>2.1&&d<9){ m.high=(m.high||0)+dt; if(m.high>2.5&&m.cd<=0&&sees(S,m,p)) return start(m,toss(S,m,p,'hoop',{wind:.7,dmg:2,cd:R(2.2,3.5)})); } else m.high=0;
   if(S.shy(m,p,dt)) return;
-  S.steer(m,p.x,p.y,p.z,m.sp*(d<1.3?.2:1));
+  S.steer(m,p.x,p.y,p.z,m.sp*(d<m.hw+1.3?0:1));
 }
 export const AI={
   chase,
@@ -51,11 +51,11 @@ export const AI={
     S.steer(m,back<0?m.x-(p.x-m.x):p.x+nx*k,p.y,back<0?m.z-(p.z-m.z):p.z+nz*k,m.sp); },
   leap(S,m,p,dt){ if(!p) return S.wander(m,dt); const d=dist(m,p);
     if(m.cd<=0&&m.onGround&&d<8.5&&d>2.2&&Math.abs(p.y-m.y)<4&&sees(S,m,p)) return start(m,leap(S,m,p));
-    if(m.cd<=0&&d<1.9&&Math.abs(p.y-m.y)<1.6&&sees(S,m,p)) return start(m,strike(S,m,p));
+    if(m.cd<=0&&d<2.2&&Math.abs(p.y-m.y)<1.6&&sees(S,m,p)) return start(m,strike(S,m,p));
     if(S.shy(m,p,dt)) return; S.steer(m,p.x,p.y,p.z,m.sp); if((m.hitX||m.hitZ)&&!m.path){ m.vy=Math.max(m.vy,3.6); m.st=ST.air; } },
   boom(S,m,p,dt){ if(!p) return S.wander(m,dt); const d=dist(m,p); if(d<2.6&&Math.abs(p.y-m.y)<2.4&&sees(S,m,p)) return start(m,fuse(S,m)); if(S.shy(m,p,dt)) return; S.steer(m,p.x,p.y,p.z,m.sp); },
   tank(S,m,p,dt){ if(!p) return S.wander(m,dt); const d=dist(m,p); if(m.cd<=0&&Math.abs(p.y-m.y)<2.5&&sees(S,m,p)){ if(d<3.4) return start(m,Math.random()<.62?slam(S,m,p):stomp(S,m,p)); }
-    if(p.y-m.y>2&&d<12&&m.cd<=0&&sees(S,m,p)) return start(m,toss(S,m,p,'hoop',{wind:.8,dmg:5,cd:3})); S.steer(m,p.x,p.y,p.z,d<1.8?0:m.sp); },
+    if(p.y-m.y>2&&d<12&&m.cd<=0&&sees(S,m,p)) return start(m,toss(S,m,p,'hoop',{wind:.8,dmg:5,cd:3})); S.steer(m,p.x,p.y,p.z,d<m.hw+1.5?0:m.sp); },
   fly(S,m,p,dt){ if(!p) return S.wander(m,dt); const d=dist(m,p); m.zig=(m.zig||R(0,6))+dt*.9; if(m.cd<=0&&d<10&&sees(S,m,p)) return start(m,dive(S,m,p));
     if(S.shy(m,p,dt)) return; const r=5.5,tx=p.x+Math.cos(m.zig)*r,tz=p.z+Math.sin(m.zig)*r; S.steer(m,tx,p.y,tz,m.sp); m.wvy=Math.max(-3,Math.min(3,(p.y+3.4-m.y)*2)); if(m.hitX||m.hitZ) m.wvy=3; },
   ranged(S,m,p,dt){ if(!p) return S.wander(m,dt); const d=dist(m,p),ice=m.kind==='frosty';

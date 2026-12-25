@@ -10,7 +10,7 @@
      festWave(n,{x,z}) -> Anzahl · festLeft() · clearFest() · morning() */
 import {MOBS,MOBK,ST,FL} from '../data/mobs.js'; import {ITEMS} from '../data/items.js'; import {B,BLOCKS} from '../data/blocks.js';
 import {num,int} from './sim.js';
-import {move,los,groundNear,findPath,Lights,angDiff,clamp,unstick} from './phys.js';
+import {move,los,groundNear,findPath,Lights,angDiff,clamp,unstick,solidN} from './phys.js';
 import {weapon,SHOTS,stepShot,makeShot,shotHits,lob} from './combat.js';
 import {AI,face} from './ai.js'; import {startBoss,tickBoss} from './bosses.js';
 const R=(a,b)=>a+Math.random()*(b-a), H=Math.hypot, r2=v=>Math.round(v*100)/100, NEAR=84, CAP=64;
@@ -19,7 +19,8 @@ const pick=l=>{ let t=0; for(const [,w] of l) t+=w; t*=Math.random(); for(const 
 export default ()=>({name:'mobs',
   init(sim){ this.sim=sim; this.w=sim.world; this.m=new Map(); this.next=1; this.shots=new Map(); this.zones=[]; this.waves=[]; this.baits=[]; this.turrets=new Map(); this.guardT=new Map(); this.defeated=new Set();
     this.lights=new Lights(this.w); this.netT=0; this.spT=2; this.bossT=0; this.now=0; this.dt=.05;
-    sim.listen('block',({x,y,z,n,old})=>{ const k=x+','+y+','+z; if(BLOCKS[n].id==='turret') this.turrets.set(k,{x,y,z,cd:1}); else if(BLOCKS[old].id==='turret') this.turrets.delete(k); });
+    sim.listen('block',({x,y,z,n,old})=>{ const k=x+','+y+','+z; if(BLOCKS[n].id==='turret') this.turrets.set(k,{x,y,z,cd:1}); else if(BLOCKS[old].id==='turret') this.turrets.delete(k);
+      if(solidN(n)) for(const m of this.m.values()) if(!m.under&&Math.abs(x+.5-m.x)<.5+m.hw&&Math.abs(z+.5-m.z)<.5+m.hw&&y+1>m.y+.02&&y<m.y+m.h) unstick(this.w,m); });   // eingebaut: nach oben heraus
     sim.listen('slept',()=>this.morning());
     sim.listen('dawn',()=>{ for(const m of this.m.values()) if(!m.fest&&!m.boss&&!m.cfg.peaceful&&!m.cfg.biome&&!m.guard&&!m.owner&&!this.regional(m)) m.dawn=true; }); },
   // ---- Bestand
@@ -31,7 +32,7 @@ export default ()=>({name:'mobs',
     const y=o.y??groundNear(this.w,x,z,this.w.surfaceY(x,z),6,40,Math.min(3,Math.ceil(cfg.h))); if(y==null) return null;
     const d=this.sim.day, wild=!cfg.peaceful&&!o.boss, hp=Math.round((o.hp||cfg.hp)*(wild?1+.045*Math.min(d-1,16):1)*(o.elite?2.2:1)*(this.sim.blood&&wild?1.2:1));
     const m={id:this.next++,k:KI[kind],kind,cfg,x,y,z,hw:cfg.w/2,h:cfg.h,vx:0,vy:0,vz:0,kx:0,kz:0,wx:0,wz:0,yaw:Math.random()*6,fy:0,hp,max:hp,st:ST.idle,cd:R(.3,1),stun0:0,onGround:true,sp:cfg.speed*R(.92,1.08),
-      brave:R(5,15),block:0,pathCd:0,think:0,home:{x,y,z},...o}; m.fy=m.yaw; unstick(this.w,m); this.m.set(m.id,m); return m;
+      brave:this.courage(),block:0,pathCd:0,think:0,home:{x,y,z},...o}; m.fy=m.yaw; unstick(this.w,m); this.m.set(m.id,m); return m;
   },
   spawnBoss(kind,x,z){ return startBoss(this,kind,x,z)?.id||0; },
   bossAlive(){ for(const m of this.m.values()) if(m.boss) return m; return null; },
@@ -57,9 +58,13 @@ export default ()=>({name:'mobs',
   wander(m,dt,sp){ m.wt=(m.wt||0)-dt; if(m.wt<=0){ m.wt=R(1.5,4.5); const a=Math.random()*6.283, far=H(m.x-m.home.x,m.z-m.home.z)>16; m.wa=Math.random()<.4&&!sp?null:far?Math.atan2(m.home.z-m.z,m.home.x-m.x):a; if(m.block>.2) m.block=0; }
     if(m.wa==null){ m.wx=m.wz=0; m.st=ST.idle; return; } this.steer(m,m.x+Math.cos(m.wa)*4,m.y,m.z+Math.sin(m.wa)*4,sp||m.sp*(m.cfg.peaceful?1:.4)); if(!m.cfg.peaceful&&m.path) m.path=null; },
   // Licht: Bennis bleiben an der Kante stehen und lauern, bis der Mut (oder die Wut) reicht.
+  // Wie lange einer am Lichtrand zoegert: anfangs lange, spaeter werden sie frech
+  courage(){ return R(16,40)*Math.max(.4,1.35-.1*this.sim.day); },
+  // Anstellen beim Angriff: nur wenige zugleich, die anderen lauern. So bleibt jeder Schlag lesbar.
+  crowded(m,p){ const max=1+(this.sim.day>=3)+(this.sim.day>=7)+(m.fest||this.sim.blood?1:0); let n=0; for(const o of this.m.values()) if(o!==m&&o.act&&o.tgt===p&&!o.boss&&++n>=max) return true; return false; },
   shy(m,p,dt){ if(m.cfg.bold||m.angry>0||m.fest||m.owner||this.sim.blood&&this.sim.night) return false;
     m.lt=(m.lt||0)-dt; if(m.lt<=0){ m.lt=.25; const d=H(p.x-m.x,p.z-m.z)||1; m.lit=this.lights.at(m.x+(p.x-m.x)/d*1.4,m.y+1,m.z+(p.z-m.z)/d*1.4)>7.5; m.lit2=m.lit&&this.lights.at(m.x,m.y+1,m.z)>8.5; }
-    if(!m.lit) return false; m.brave-=dt; if(m.brave<=0){ m.angry=14; m.brave=R(8,18); return false; }
+    if(!m.lit) return false; m.brave-=dt; if(m.brave<=0){ m.angry=7; m.brave=this.courage(); return false; }
     if(m.lit2) this.flee(m,p,m.sp*.7); else{ m.side=m.side||(Math.random()<.5?1:-1); const d=H(p.x-m.x,p.z-m.z)||1; if(m.block>.2){ m.side*=-1; m.block=0; } this.steer(m,m.x-(p.z-m.z)/d*m.side*3,m.y,m.z+(p.x-m.x)/d*m.side*3,m.sp*.35); face(m,p); } return true; },
   tele(o){ for(const k in o) if(typeof o[k]==='number') o[k]=r2(o[k]); this.sim.broadcast({t:'tele',...o}); },
   fx(k,x,y,z,r,yaw){ this.sim.broadcast({t:'fx',k,x:r2(x),y:r2(y),z:r2(z),r,yaw}); },
@@ -132,7 +137,7 @@ export default ()=>({name:'mobs',
     for(const b of this.baits) b.t-=dt; this.baits=this.baits.filter(b=>b.t>0);
     this.spawner(dt,ps);
     for(const m of [...this.m.values()]) if(this.m.has(m.id)) this.step(m,dt,ps);
-    this.push(); this.stepShots(dt,ps); this.stepZones(dt,ps); this.stepTurrets(dt);
+    this.push(ps); this.stepShots(dt,ps); this.stepZones(dt,ps); this.stepTurrets(dt);
     if((this.netT+=dt)>=.1){ this.netT%=.1; this.net(ps); }
     if((this.bossT-=dt)<=0){ this.bossT=.25; for(const m of this.m.values()) if(m.boss) sim.broadcast({t:'boss',id:m.id,kind:m.kind,nm:m.cfg.nm,hp:Math.ceil(m.hp),max:m.max,phase:m.phase}); }
   },
@@ -153,7 +158,7 @@ export default ()=>({name:'mobs',
       let p=m.tgt; if(p&&!this.alive(p)) p=m.tgt=null;
       if(m.boss) tickBoss(this,m,dt,ps);
       else if(m.dawn&&!m.fest){ m.hp-=dt*m.max*.09; if(m.hp<=0) return this.kill(m); if(p&&H(p.x-m.x,p.z-m.z)<1.4&&m.cd<=0) AI.chase(this,m,p,dt); else if(p) this.flee(m,p,m.sp*1.15); else this.wander(m,dt,m.sp); }
-      else{ const b=!m.cfg.peaceful&&!m.cfg.bold&&!m.guard&&this.baits.find(b=>H(b.x-m.x,b.z-m.z)<15); if(b){ if(H(b.x-m.x,b.z-m.z)>1.4) this.steer(m,b.x,b.y,b.z,m.sp); else m.st=ST.cheer; } else AI[m.cfg.ai](this,m,p,dt); }
+      else{ const b=!m.cfg.peaceful&&!m.cfg.bold&&!m.guard&&this.baits.find(b=>H(b.x-m.x,b.z-m.z)<15); if(b){ if(H(b.x-m.x,b.z-m.z)>1.4) this.steer(m,b.x,b.y,b.z,m.sp); else m.st=ST.cheer; } else{ if(p&&m.cd<=0&&!m.cfg.peaceful&&this.crowded(m,p)) m.cd=R(.15,.5); AI[m.cfg.ai](this,m,p,dt); } }
       if(!this.m.has(m.id)) return;
     }
     // Bewegung: Wunschtempo, erzwungenes Tempo (Sprung, Sturm), Rueckstoss
@@ -175,7 +180,9 @@ export default ()=>({name:'mobs',
     if(b.trap&&!m.under&&!m.cfg.peaceful&&m.cfg.ai!=='fly'&&this.now>(m.trT||0)){ m.trT=this.now+.7; m.slow=1; this.damage(m,b.trap,{trap:1}); }
     else if(b.id==='lava'&&m.kind!=='blaze') this.damage(m,4,{fire:1,trap:1});
     else if(m.y%1<.2&&this.w.get(m.x,m.y-.5,m.z)===B.cactus&&!m.cfg.peaceful) this.damage(m,1,{trap:1}); },
-  push(){ const l=[...this.m.values()].filter(m=>!m.under&&!m.guard); for(let i=0;i<l.length;i++) for(let j=i+1;j<l.length;j++){ const a=l[i],b=l[j],r=(a.hw+b.hw)*.9, dx=b.x-a.x,dz=b.z-a.z; if(Math.abs(dx)>r||Math.abs(dz)>r||Math.abs(a.y-b.y)>Math.max(a.h,b.h)*.8) continue; const d=H(dx,dz)||.01; if(d>=r) continue; const f=(r-d)*2.5; if(!b.boss&&b.cfg.speed){ b.kx+=dx/d*f; b.kz+=dz/d*f; } if(!a.boss&&a.cfg.speed){ a.kx-=dx/d*f; a.kz-=dz/d*f; } } },
+  push(ps=[]){ // Luft zum Zielen: niemand klebt dem Spieler an der Nase
+    for(const p of ps) if(this.alive(p)) for(const m of this.m.values()){ if(m.under||m.boss||!m.cfg.speed||Math.abs(m.y-p.y)>1.9) continue; const r=m.hw+(m.cfg.ai==='split'?.8:1.25),dx=m.x-p.x,dz=m.z-p.z,d=H(dx,dz)||.01; if(d<r){ const f=(r-d)*5; m.kx+=dx/d*f; m.kz+=dz/d*f; } }
+    const l=[...this.m.values()].filter(m=>!m.under&&!m.guard); for(let i=0;i<l.length;i++) for(let j=i+1;j<l.length;j++){ const a=l[i],b=l[j],r=(a.hw+b.hw)*.9, dx=b.x-a.x,dz=b.z-a.z; if(Math.abs(dx)>r||Math.abs(dz)>r||Math.abs(a.y-b.y)>Math.max(a.h,b.h)*.8) continue; const d=H(dx,dz)||.01; if(d>=r) continue; const f=(r-d)*2.5; if(!b.boss&&b.cfg.speed){ b.kx+=dx/d*f; b.kz+=dz/d*f; } if(!a.boss&&a.cfg.speed){ a.kx-=dx/d*f; a.kz-=dz/d*f; } } },
   stepShots(dt,ps){
     for(const s of [...this.shots.values()]){ const c=SHOTS[s.k], end=(hit)=>{ this.shots.delete(s.id); this.sim.broadcast({t:'shotEnd',id:s.id,x:r2(s.x),y:r2(s.y),z:r2(s.z),...(hit?{hit}:{})});
         if(s.k==='dog') this.boom(s.x,s.y,s.z,c.blast,{mob:18,pid:s.pid,dig:1,k:'dog'}); else if(c.blast&&s.k==='meteor') this.boom(s.x,s.y,s.z,c.blast,s.pid?{mob:s.dmg,pid:s.pid,k:'fire'}:{pl:s.dmg,by:s.by,k:'fire'});
@@ -203,9 +210,9 @@ export default ()=>({name:'mobs',
       if(beasts<6&&!night&&Math.random()<.5&&(bio==='tal'||bio==='schnee'&&beasts<2||!reg.length)){ const s=this.spot(p,16,40,1,true); if(s){ const k=pick([['chicken',5],['sheep',3],['pig',2.5]]); const n=Math.random()<.4?2:1; for(let i=0;i<n;i++) this.spawn(k,s.x+i,s.z,{y:s.y}); } }
       if(busy&&H(busy.x-p.x,busy.z-p.z)<60) continue;
       let cap,list; if(reg.length&&!night){ cap=3+mates; list=reg.map(k=>[k,1]); }
-      else if(night){ cap=Math.min(3.5+d*.9+lv*.6,14)*(blood?1.6:1)+mates*1.5; list=reg.length?[...reg.map(k=>[k,6]),['benni',3],['cursed',2]]:MOBK.filter(k=>MOBS[k].wt&&(blood||MOBS[k].day<=Math.max(d,lv))).map(k=>[k,MOBS[k].wt*(k==='benni'?1:Math.min(1.6,.6+.12*d))]); }
+      else if(night){ cap=Math.min(1.4+d+lv*.6,14)*(blood?1.6:1)+mates*1.5; list=reg.length?[...reg.map(k=>[k,6]),['benni',3],['cursed',2]]:MOBK.filter(k=>MOBS[k].wt&&(blood||MOBS[k].day<=Math.max(d,lv))).map(k=>[k,MOBS[k].wt*(k==='benni'?1:Math.min(1.6,.6+.12*d))]); }
       else continue;
-      if(foes>=cap||Math.random()>(night?.42:.14)*(blood?1.8:1)) continue; const s=this.spot(p,22,42,2); if(!s) continue; const k=pick(list), n=k==='benni'&&d>2&&Math.random()<.35?2:1;
+      if(foes>=cap||Math.random()>(night?Math.min(.42,.1+.06*d):.14)*(blood?1.8:1)) continue; const s=this.spot(p,22,42,2); if(!s) continue; const k=pick(list), n=k==='benni'&&d>2&&Math.random()<.35?2:1;
       for(let i=0;i<n;i++) this.spawn(k,s.x+i*1.2,s.z,{y:s.y,wild:1,elite:Math.random()<Math.min(.16,.012*d+(blood?.06:0))&&k!=='golden'}); }
   },
   // Dunkle, freie Stelle auf aehnlicher Hoehe wie der Spieler, niemandem direkt vor der Nase.

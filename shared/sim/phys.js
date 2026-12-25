@@ -43,7 +43,7 @@ export function move(w,b,dx,dy,dz,{step=0,sneak=false}={}){
   return up;
 }
 // Steckt der Koerper fest (Block hineingesetzt), nach oben herausheben.
-export function unstick(w,b){ for(let i=0;i<4&&hits(w,b.x,b.y,b.z,b.hw,b.h);i++) b.y=fl(b.y)+1; }
+export function unstick(w,b){ for(let i=0;i<12&&hits(w,b.x,b.y,b.z,b.hw,b.h);i++) b.y=fl(b.y)+1; }
 
 /* Strahl durchs Raster (DDA). cross: Pflanzen zaehlen als Ziel, fluid: Fluessiges auch.
    -> {x,y,z,n,dist,face:[x,y,z]} oder null */
