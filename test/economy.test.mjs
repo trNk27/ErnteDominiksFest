@@ -1,17 +1,11 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import {Sim,DAYLEN} from '../shared/sim/sim.js';
+import {DAYLEN} from '../shared/sim/sim.js';
 import {B} from '../shared/data/blocks.js';
 import {RECIPES} from '../shared/data/recipes.js';
 import {ITEMS} from '../shared/data/items.js';
 import {PRICES,SHOP,UPGRADES,TRADES,LEVELS} from '../shared/data/economy.js';
 import {STEPS} from '../shared/data/quests.js';
-let R=0; const rid=()=>'test'+(++R).toString().padStart(6,'0');
-export function rig(save,players=1){ const out=[]; const sim=new Sim({save,send:(pid,m)=>out.push([pid,JSON.parse(JSON.stringify(m))])}); for(let i=1;i<=players;i++) sim.join(i,{name:'P'+i});
-  const last=(t,pid)=>out.filter(([p,m])=>m.t===t&&(pid==null||p===pid)).at(-1)?.[1];
-  const ask=(pid,m)=>{ const r=rid(); sim.message(pid,{...m,rid:r}); return out.filter(([p,x])=>p===pid&&x.rid===r).at(-1)?.[1]; };
-  const at=(pid,o)=>Object.assign(sim.players.get(pid),{x:o.x,y:o.y,z:o.z,ready:true});
-  const run=(s,d=.1)=>{ for(let t=0;t<s;t+=d) sim.tick(d); };
-  return {sim,out,last,ask,at,run}; }
+import {rig} from './rig.mjs';
 const guest=(r,item='compote',o={})=>{ const s=r.sim.sys.orders; s.l=[{id:99,k:'normal',look:'kunde1',nm:'Rosi',slot:0,st:'wait',t0:r.sim.time,pat:100,max:100,want:[[item,0]],q:1,...o}]; return 99; };
 
 test('Tabellen passen zusammen',()=>{
@@ -101,7 +95,7 @@ test('Schlafen nur gemeinsam und nur abends',()=>{
 test('Fest: Abstimmung, Verlauf, Sieg, Niederlage mit neuem Versuch',()=>{
   const r=rig(null,2), f=r.sim.sys.fest, e=r.sim.sys.economy; r.sim.message(1,{t:'festVote',on:true}); assert.equal(f.votes.size,0);
   e.addXp(LEVELS[10].xp); r.sim.message(1,{t:'festVote',on:true}); assert.equal(f.running,false); r.sim.message(2,{t:'festVote',on:true}); assert.equal(f.running,true);
-  let king=0; r.sim.sys.mobs.spawnBoss=()=>king++; r.sim.sys.orders.patience=()=>9999; r.run(310); assert.equal(king,1); assert.equal(f.act,2); assert.ok(r.sim.sys.orders.l.length>1); assert.ok(r.sim.dayT<.94);
+  let king=0; r.sim.sys.mobs.spawnBoss=()=>king++; r.sim.sys.mobs.festWave=()=>0; r.sim.sys.orders.patience=()=>9999; r.run(310); assert.equal(king,1); assert.equal(f.act,2); assert.ok(r.sim.sys.orders.l.length>1); assert.ok(r.sim.dayT<.94);
   r.sim.emit('mobKilled',{kind:'king',pid:1}); assert.equal(f.st,'won'); assert.equal(f.won,1);
   r.sim.time=5*DAYLEN+20; r.sim.message(1,{t:'festVote',on:true}); r.sim.message(2,{t:'festVote',on:true}); assert.equal(f.running,true);
   for(const p of r.sim.players.values()) p.hp=0; r.run(1); assert.equal(f.st,'lost'); assert.ok(f.why()); r.sim.time=6*DAYLEN+20; assert.equal(f.why(),'');

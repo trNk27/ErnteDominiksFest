@@ -41,7 +41,7 @@ export const CHAPTERS=[
   {id:'d1',key:'level',n:4,txt:'Erreicht Stufe 4',how:'Kritiker bringen dreifachen Ruf, wenn das Gericht gut genug ist.',to:'guest',money:80},
   {id:'d2',key:'cook3:*',n:6,txt:'Koche 6 Gerichte mit drei Sternen',how:'Mitspieler können am Topf helfen: Einfach dieselbe Station öffnen.',to:'pot',xp:35},
   {id:'d3',key:'way:*',n:3,txt:'Entdeckt 3 Wegsteine',how:'Zwischen entdeckten Wegsteinen könnt ihr sofort reisen.',to:'way',xp:40},
-  {id:'d4',key:'learn:*',n:3,txt:'Lernt 3 Rezepte',how:'In jedem Dorf und jeder Region wartet ein anderer Jannes.',to:'jannes',xp:50},
+  {id:'d4',key:'learn:*',n:3,txt:'Lernt 3 Rezepte',how:'In jedem der vier Dörfer wohnt ein anderer Jannes.',to:'jannes',xp:50},
   {id:'d5',key:'craft:mail_i',n:1,txt:'Schmiede einen Eisenpanzer',how:'7 Eisenbarren. Zieh ihn im Rucksack an.',to:'bench',xp:40},
   {id:'d6',key:'night:*',n:6,txt:'Übersteht 6 Nächte',how:'In jeder sechsten Nacht ist Blutmond. Dann kommen mehr Bennis.',to:'counter',xp:50,money:150}]},
  {nm:'Weite Welt',steps:[
@@ -54,12 +54,12 @@ export const CHAPTERS=[
   {id:'e7',key:'harvest:lotus',n:6,txt:'Pflückt 6 Sumpflotus',how:'Für Lotus-Sushi und Heiltee.',to:'region:sumpf',xp:50,money:250}]},
  {nm:'Die großen Bennis',steps:[
   {id:'f1',key:'level',n:6,txt:'Erreicht Stufe 6',how:'Gäste von weit her zahlen doppelt.',to:'guest',money:300},
-  {id:'f2',key:'kill:boss_ice',n:1,txt:'Besiegt Schnee-Benni, den Eisigen',how:'Er steht am Frostkamm. Nehmt Heiltee und gute Waffen mit.',to:'boss:boss_ice',xp:80},
-  {id:'f3',key:'kill:boss_sand',n:1,txt:'Besiegt Pharao Benni',how:'Er wartet in der Dominikwüste.',to:'boss:boss_sand',xp:80},
+  {id:'f2',key:'kill:boss_ice',n:1,txt:'Besiegt Schnee-Benni, den Eisigen',how:'Legt in seiner Eisarena 3 Frostkristalle auf den Altar. Nehmt Heiltee und gute Waffen mit.',to:'boss:boss_ice',xp:80},
+  {id:'f3',key:'kill:boss_sand',n:1,txt:'Besiegt Pharao Benni',how:'Legt auf dem Pharaonenplatz 3 Rohgold auf den Altar.',to:'boss:boss_sand',xp:80},
   {id:'f4',key:'cook:sushi',n:3,txt:'Kocht 3 Lotus-Sushi',how:'2 Fische und 2 Sumpflotus im Kochtopf.',to:'pot',xp:60},
-  {id:'f5',key:'kill:boss_swamp',n:1,txt:'Besiegt Königin Glibber',how:'Sie wohnt im Glibbersumpf und teilt sich.',to:'boss:boss_swamp',xp:100},
+  {id:'f5',key:'kill:boss_swamp',n:1,txt:'Besiegt Königin Glibber',how:'Legt am Glibberthron 3 Glibber auf den Altar. Sie wird mit jedem Treffer kleiner, aber schneller.',to:'boss:boss_swamp',xp:100},
   {id:'f6',key:'biome:glut',n:1,txt:'Reist in die Glutlande',how:'Ein Eisbecher schützt vor der Hitze.',to:'region:glut',xp:80},
-  {id:'f7',key:'kill:boss_ash',n:1,txt:'Besiegt den Glut-Coach',how:'Er trainiert mitten in den Glutlanden.',to:'boss:boss_ash',xp:120,money:600}]},
+  {id:'f7',key:'kill:boss_ash',n:1,txt:'Besiegt den Glut-Coach',how:'Legt am Glut-Court 3 Glutkerne auf den Altar.',to:'boss:boss_ash',xp:120,money:600}]},
  {nm:'Der Pagodengarten',steps:[
   {id:'g1',key:'level',n:7,txt:'Erreicht Stufe 7',how:'Volle Serien bringen bis zu 40 % mehr.',to:'guest',money:400},
   {id:'g2',key:'mine:domin',n:3,txt:'Baue 3 Dominit ab',how:'Nur eine Eisenspitzhacke bekommt es aus dem Fels.',to:'region:glut',xp:80},

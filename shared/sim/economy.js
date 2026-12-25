@@ -25,7 +25,7 @@ export default ()=>({name:'economy',money:0,xp:0,level:1,known:new Set(),ups:{},
   addXp(n){ n=Math.round(n); if(!(n>0)) return; this.xp=Math.min(9999999,this.xp+n); this.touch();
     while(this.level<levelOf(this.xp)) this.levelUp(); },
   levelUp(){ this.level++;
-    for(const [x,y,z,n] of festUpgrade(this.sim.world,this.level)||[]) this.sim.setBlock(x,y,z,n);
+    this.sim.setBlocks(festUpgrade(this.sim.world,this.level)||[]);
     this.sim.broadcast({t:'level',level:this.level}); this.sim.emit('level',{level:this.level}); },
   can(id){ const r=recipeOf(id); return !!r&&can(r,this); },
   learn(id,pid){ if(this.known.has(id)) return false; this.known.add(id); this.touch();
