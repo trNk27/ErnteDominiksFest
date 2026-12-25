@@ -6,6 +6,7 @@ const M={
  shield:['bbbbbbbbb','baaaabaab','bawaaabab','bawaaaaab','baaaaaaab','.baaaaab.','..baaab..','...bbb...'],
  coin:['..bbbb..','.baaaab.','bawwaaab','bawaaaab','baaaaaab','baaaaaab','.baaaab.','..bbbb..'],
  star:['....b....','...bab...','...bab...','bbbbabbbb','baawaaaab','.baaaaab.','..baaab..','.baababab','.bab.bab.','.bb...bb.'],
+ st:['...a...','...a...','aaaaaaa','.aaaaa.','..aaa..','.aa.aa.','.a...a.'],
  lock:['..bbbb..','.b....b.','.b....b.','bbbbbbbb','baaaaaab','baabbaab','baaaaaab','bbbbbbbb'],
  sun:['a...a...a','.a..a..a.','...aaa...','..aawaa..','aaaaaaaaa','..aaaaa..','...aaa...','.a..a..a.','a...a...a'],
  moon:['...aaa..','.aaa....','.aa.....','aaa.....','aaa.....','aaaa...a','.aaaaaa.','..aaaa..'],

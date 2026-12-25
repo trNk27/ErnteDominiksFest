@@ -4,7 +4,7 @@ import {h,icon,gl,fill} from './dom.js';
 const L=new Map(); let root,V;
 export function init(G){ root=h('div#marks',{'aria-hidden':'true'}); G.hudRoot.append(root);
   G.marks={all:()=>L,del(id){ const m=L.get(id); if(m){ m.e.remove(); L.delete(id); } },set(id,o){ let m=L.get(id); const sig=(o.ic||'')+(o.gl||'')+(o.label||'')+(o.col||'');
-    if(!m){ m={e:h('div.mark')}; L.set(id,m); root.append(m.e); } if(m.sig!==sig){ m.sig=sig; fill(m.e,h('i.ptr'),h('span.dot',o.ic?icon(o.ic):gl(o.gl||'pin','#2a1820')),h('span.txt',o.label?h('b',o.label):null,h('small'))); m.e.style.setProperty('--c',o.col||'#ffb14d'); m.d=m.e.querySelector('small'); m.ptr=m.e.firstChild; } Object.assign(m,o); return m; }};
+    if(!m){ m={e:h('div.mark')}; L.set(id,m); root.append(m.e); } if(m.sig!==sig){ m.sig=sig; fill(m.e,h('i.ptr'),h('span.dot',o.ic?icon(o.ic):gl(o.gl||'pin','#2a1820')),h('span.mtxt',o.label?h('b',o.label):null,h('small'))); m.e.style.setProperty('--c',o.col||'#ffb14d'); m.d=m.e.querySelector('small'); m.ptr=m.e.firstChild; } Object.assign(m,o); return m; }};
   G.listen('stop',()=>{ for(const id of [...L.keys()]) G.marks.del(id); }); }
 export function update(G){ if(!G.running||!G.camera||!L.size) return; V||(V=new G.THREE.Vector3()); const W=innerWidth,H=innerHeight,p=G.player, pad=G.TOUCH?30:38;
   for(const m of L.values()){ const dist=Math.hypot(m.x-p.x,m.y-p.y,m.z-p.z); if(m.until&&performance.now()>m.until){ G.marks.del([...L].find(e=>e[1]===m)[0]); continue; }

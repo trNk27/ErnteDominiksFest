@@ -16,17 +16,20 @@ export function h(sel,props,...kids){
 export function add(e,kids){ for(const k of [kids].flat(9)) if(k!=null&&k!==false&&k!=='') e.append(k.nodeType?k:String(k)); return e; }
 export const fill=(e,...k)=>{ e.replaceChildren(); return add(e,k); };
 const icons=new Map();
+// Einzelne Dinge bekommen ein eigenes Bild statt des gezeichneten, zum Beispiel der Dominik sein Gesicht.
+export const setIcon=(id,u)=>{ if(u) icons.set(id,u); };
+export const plainIcon=id=>{ try{ return G.gfx.icon(id)||''; }catch(e){ return ''; } };
 export const iconUrl=id=>{ let u=icons.get(id); if(!u){ try{ u=G.gfx.icon(id); }catch(e){ u=''; } if(u) icons.set(id,u); } return u||''; };
 export const icon=(id,cls='')=>h('img.ic',{src:iconUrl(id),alt:'',draggable:false,class:cls});
 export const gl=(name,color,cls='')=>h('img.gl',{src:glyph(name,color),alt:'',draggable:false,class:cls});
 export const euro=n=>Math.round(n).toLocaleString('de-DE')+' €';
 export const nm=id=>ITEMS[id]?.nm||id;
 export const mmss=s=>{ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
-export function stars(q,max=3){ const e=h('span.stars',{role:'img','aria-label':q+' von '+max+' Sternen'}); for(let i=1;i<=max;i++) e.append(gl('star',i<=q?'#ffc93c':'#b9a58c')); return e; }
+export function stars(q,max=3){ const e=h('span.stars',{role:'img','aria-label':q+' von '+max+' Sternen'}); for(let i=1;i<=max;i++) e.append(gl('st',i<=q?'#e58a00':'#d8c29a')); return e; }
 export const btn=(txt,onclick,cls='',o={})=>h('button.btn',{type:'button',class:cls,...o,onclick:e=>{ G.sfx?.('klick',{vol:.4}); onclick?.(e); }},txt);
 export const chip=(ic,txt,cls='')=>h('span.chip',{class:cls},ic,txt);
 // Ein Fach. s: {id,n,q}|null
-export function slotEl(s,o={}){ const e=h('div.slot',o.attr||{}); if(o.cls) e.classList.add(...o.cls.split(' ')); if(s){ e.append(icon(s.id)); if(s.n>1) e.append(h('b.n',s.n)); if(s.q) e.append(h('i.q',{class:'q'+s.q},Array.from({length:s.q},()=>gl('star','#ffc93c')))); tip(e,()=>o.tip?.(s)||null,s.id,s.q); } return e; }
+export function slotEl(s,o={}){ const e=h('div.slot',o.attr||{}); if(o.cls) e.classList.add(...o.cls.split(' ')); if(s){ e.append(icon(s.id)); if(s.n>1) e.append(h('b.n',s.n)); if(s.q) e.append(h('i.q',{class:'q'+s.q},Array.from({length:s.q},()=>gl('st','#ffd257')))); tip(e,()=>o.tip?.(s)||null,s.id,s.q); } return e; }
 // Erklaerung beim Darueberfahren oder langen Antippen; Inhalt kommt aus info.js
 let T,cur; export const setTip=f=>{ T=f; };
 export function tip(e,extra,id,q){ e.addEventListener('pointerenter',ev=>{ if(ev.pointerType==='touch') return; cur=e; T?.show(ev,id,q,extra?.()); }); e.addEventListener('pointermove',ev=>{ if(cur===e) T?.move(ev); }); e.addEventListener('pointerleave',()=>{ if(cur===e){ cur=null; T?.hide(); } }); return e; }

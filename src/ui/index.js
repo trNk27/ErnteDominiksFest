@@ -1,7 +1,7 @@
 /* Oberflaeche. Bietet G.ui.toast(text,art) · open(name,data) · close() · isOpen() · name().
    Offenes Fenster heisst: der Spieler nimmt keine Eingaben an, die Welt laeuft weiter.
    Fenster melden sich mit G.ui.define(name,{titel,cls,build(w)}) an; w: {body,data,on(ereignisse,f),tick(f),key(f),done(f),title(t)}. */
-import {h,setG,fill,btn,gl,hideTip,reduced} from './dom.js';
+import {h,setG,setIcon,fill,btn,gl,hideTip,reduced} from './dom.js'; import * as portraits from './portraits.js';
 import * as settings from './settings.js'; import {initTip} from './info.js'; import * as hud from './hud.js'; import * as marks from './marks.js'; import * as input from './input.js';
 import * as bag from './bag.js'; import * as chest from './chest.js'; import * as cook from './cook.js'; import * as shop from './shop.js'; import * as orders from './orders.js';
 import * as map from './map.js'; import * as quests from './quests.js'; import * as social from './social.js'; import * as npcs from './npcs.js'; import * as fest from './fest.js'; import * as title from './title.js';
@@ -19,11 +19,13 @@ export function init(g){ G=g; setG(G); settings.init(G);
         // Reiter: [[id,Name]], gemerkt je Fenster
         tab(list,draw){ let on=data.tab||d.last||list[0][0]; if(!list.some(l=>l[0]===on)) on=list[0][0]; const go=id=>{ on=d.last=id; fill(w.tabs,list.map(([i,t])=>btn(t,()=>go(i),i===on?'tab on':'tab',{'aria-pressed':i===on}))); draw(id); }; w.go=go; w.cur=()=>on; go(on); }};
       cur={name,w,back,off,ticks,keys,dones}; wins.append(back); d.build(w); input.release(); document.body.classList.add('open'); hideTip();
-      const f=el.querySelector('[data-focus]')||x; if(!G.TOUCH) f.focus({preventScroll:true}); G.sfx?.('auf',{vol:.5}); G.emit('ui',{open:name}); },
+      const f=el.querySelector('[data-focus]')||el; el.tabIndex=-1; if(!G.TOUCH) f.focus({preventScroll:true}); G.sfx?.('auf',{vol:.5}); G.emit('ui',{open:name}); },
     close(quiet){ if(!cur) return; shut(); if(!quiet){ G.sfx?.('zu',{vol:.4}); input.lock(); } } };
   const shut=(swap)=>{ if(!cur) return; const c=cur; cur=null; for(const f of c.off) f(); for(const f of c.dones) f(); c.back.remove(); hideTip(); if(!swap) document.body.classList.remove('open'); G.emit('ui',{open:null}); };
   initTip(G,root);
   // Tasten im Fenster: Esc schliesst, E auch (ausser im Textfeld), Rest bekommt das Fenster.
+  // Der Rahmen um den aktiven Knopf erscheint erst, wenn jemand wirklich mit Tasten springt.
+  addEventListener('keydown',e=>{ if(/^(Tab|Arrow)/.test(e.key)) document.documentElement.classList.add('tasten'); },true); addEventListener('pointerdown',()=>document.documentElement.classList.remove('tasten'),true);
   addEventListener('keydown',e=>{ if(!cur) return; const typing=/^(INPUT|TEXTAREA)$/.test(e.target.tagName)&&!/^(range|checkbox)$/.test(e.target.type);
     if(e.code==='Escape'||!typing&&e.code==='KeyE'&&!cur.keys.length){ e.preventDefault(); e.stopImmediatePropagation(); return G.ui.close(); }
     for(const f of cur.keys) if(!typing&&f(e)){ e.preventDefault(); e.stopImmediatePropagation(); return; } },true);
@@ -32,6 +34,7 @@ export function init(g){ G=g; setG(G); settings.init(G);
       h('p.note',G.net.online()?'Die Welt läuft weiter, während du hier bist.':'Auch hier läuft die Welt weiter. Am sichersten bist du im Licht.')); w.body.querySelector('button').focus(); };
     const sub=(t,...k)=>{ w.title(t); fill(w.body,k,h('div.foot',btn('Zurück',main,'plain'))); }; main(); }});
   for(const p of PARTS) p.init?.(G);
+  G.listen('faces',()=>{ setIcon('dominik',portraits.fruitUrl()); hud.redraw(); if(G.running) G.emit('quests',G.team.quests); }); portraits.init(G);
   G.listen('stop',()=>{ G.ui.close(true); });
 }
 export function update(g,dt){ for(const p of PARTS) p.update?.(G,dt); if(cur) for(const f of cur.ticks) f(dt); input.flush(); }

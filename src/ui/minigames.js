@@ -1,8 +1,8 @@
 /* Minispiele der Kueche. MINI[art](G,buehne,rezept,fertig(score 0..1)) -> {update(dt),key(e),end()}
    Alle drei gehen mit einer Taste (Leertaste), Maus oder Finger und dauern rund zehn Sekunden. */
-import {h,iconUrl,nm} from './dom.js';
+import {h,plainIcon,nm} from './dom.js';
 const W=280,H=150, LIQ={compote:'#e88a2e',tomsoup:'#d8432b',omelett:'#f2c94a',pancake:'#f1cf8a',soup:'#c9702b',sundae:'#cfe6f5',chilicon:'#a8371f',feast:'#d99a2b',p_heal:'#8fd06a',p_speed:'#6fd0ea',p_str:'#e0524a',lsd:'#c06be0'};
-const img=id=>{ const i=new Image(); i.src=iconUrl(id); return i; };
+const img=id=>{ const i=new Image(); i.src=plainIcon(id); return i; };
 function frame(G,stage,help,doneAt,done){
   const cv=h('canvas',{width:W,height:H}), say=h('div.sag',{'aria-live':'polite'}), dots=h('div.punkte',Array.from({length:doneAt},()=>h('i'))); stage.append(h('p.anl',help),h('div.bild',cv,say),dots);
   const x=cv.getContext('2d'); x.imageSmoothingEnabled=false; const pts=[]; let out=false;
@@ -12,6 +12,8 @@ function frame(G,stage,help,doneAt,done){
 }
 const px=(x,c,a,b,w,hh)=>{ x.fillStyle=c; x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(hh)); };
 const ico=(x,i,cx,cy,s)=>{ if(i.complete&&i.naturalWidth) x.drawImage(i,Math.round(cx-s/2),Math.round(cy-s/2),s,s); };
+// Das Gebaeck wird auf einer eigenen kleinen Flaeche gefaerbt, sonst faerbt sich der Ofen mit.
+let fc; const farbig=(i,c,a)=>{ fc??=h('canvas',{width:40,height:40}); const y=fc.getContext('2d'); y.imageSmoothingEnabled=false; y.globalCompositeOperation='copy'; y.globalAlpha=1; y.drawImage(i,0,0,40,40); y.globalCompositeOperation='source-atop'; y.globalAlpha=a; y.fillStyle=c; y.fillRect(0,0,40,40); return fc; };
 const tapKey=e=>e.code==='Space'||e.code==='Enter'||e.code==='KeyE';
 export const MINI={
  stir(G,stage,r,done){ const N=6, f=frame(G,stage,G.TOUCH?'Tippe, wenn der Löffel im grünen Feld ist.':'Klick oder Leertaste, wenn der Löffel im grünen Feld ist.',N,done), {x,cv}=f, ic=Object.keys(r.in).map(img); let a=-1.5,sp=2.3+Math.min(6,r.lvl)*.09,z=1.2,w=.52,pop=0,t=0;
@@ -34,6 +36,6 @@ export const MINI={
    const pull=b=>{ if(!b||b.sc!=null||b.v<.45||f.over()) return; const d=Math.abs(b.v-1); b.sc=d<.06?1:d<.15?.65:d<.27?.3:0; b.out=.01; f.note(b.sc); }, ripe=()=>tr.filter(b=>b.sc==null).sort((a,b)=>b.v-a.v)[0];
    cv.parentNode.onpointerdown=e=>{ e.preventDefault(); const q=cv.getBoundingClientRect(), X=(e.clientX-q.left)/q.width*W; pull(tr[Math.max(0,Math.min(2,Math.floor((X-20)/80)))]); };
    return {key(e){ const n=/^(?:Digit|Numpad)([1-3])$/.exec(e.code); if(n){ pull(tr[n[1]-1]); return true; } if(tapKey(e)){ pull(ripe()); return true; } },end(){},update(dt){ t+=dt; f.begin(dt); px(x,'#8a4a35',-6,-6,W+12,H+12); for(let j=0;j<8;j++) for(let i=0;i<10;i++) px(x,(i+j)%3?'#9c563e':'#a86048',i*30-(j%2)*15,j*20,28,18); px(x,'#241a20',12,32,W-24,106); px(x,'#4a1f16',16,36,W-32,98); for(let i=0;i<14;i++){ const hh=12+Math.abs(Math.sin(t*5+i*1.9))*14; px(x,i%2?'#ff8a2a':'#ffc84a',22+i*17,134-hh,10,hh); }
-     tr.forEach((b,i)=>{ if(b.sc==null){ b.v+=b.s*dt; if(b.v>1.32){ b.sc=0; b.out=.01; f.note(0); } } else b.out=Math.min(1,b.out+dt*3); const X=60+i*80, y=88-b.out*8, v=Math.max(0,Math.min(1.35,b.v)); px(x,'#1c1417',X-32,y+20,64,6); px(x,'#8c8f96',X-32,y+18,64,4); x.globalAlpha=b.out&&b.sc!=null?1-.35*b.out:1; ico(x,i0,X,y,40); const da=v<1?(1-v)*.45:(v-1)*1.9; x.globalCompositeOperation='source-atop'; x.globalAlpha=Math.min(.75,da); px(x,v<1?'#fff1cf':'#1a0d08',X-20,y-20,40,38); x.globalCompositeOperation='source-over'; x.globalAlpha=1;
+     tr.forEach((b,i)=>{ if(b.sc==null){ b.v+=b.s*dt; if(b.v>1.32){ b.sc=0; b.out=.01; f.note(0); } } else b.out=Math.min(1,b.out+dt*3); const X=60+i*80, y=88-b.out*8, v=Math.max(0,Math.min(1.35,b.v)); px(x,'#1c1417',X-32,y+20,64,6); px(x,'#8c8f96',X-32,y+18,64,4); x.globalAlpha=b.out&&b.sc!=null?1-.35*b.out:1; const da=v<1?(1-v)*.45:(v-1)*1.9; if(i0.complete&&i0.naturalWidth) x.drawImage(farbig(i0,v<1?'#fff1cf':'#1a0d08',Math.min(.75,da)),Math.round(X-20),Math.round(y-20)); x.globalAlpha=1;
        const bw=60,bx=X-30,by=12, m=u=>bx+u/1.35*bw; px(x,'#241a20',bx-3,by-3,bw+6,14); px(x,'#f1dcb0',bx,by,bw,8); px(x,'#c0392b',m(1.27),by,bx+bw-m(1.27),8); px(x,'#7fce46',m(.85),by,m(1.15)-m(.85),8); px(x,'#ffe27a',m(.94),by,m(1.06)-m(.94),8); if(b.sc==null){ px(x,'#241a20',m(v)-2,by-5,5,18); px(x,'#fff',m(v)-1,by-4,3,16); } if(!G.TOUCH){ x.fillStyle='#fff3d9'; x.font='bold 11px system-ui'; x.textAlign='center'; x.fillText(i+1,X,131); } }); }}; },
 };

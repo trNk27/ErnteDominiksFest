@@ -15,9 +15,10 @@ const ST={hand:'Rucksack',bench:'Werkbank',oven:'Backofen',pot:'Kochtopf',alchem
 export const stationName=at=>ST[at]||at;
 export function where(id){ if(WHERE[id]) return WHERE[id]; const r=recipeOf(id); if(r) return (r.mini?'kochen: ':'herstellen: ')+ST[r.at]; const s=SHOP.find(s=>s.id===id); return s?'bei Manni'+(s.lvl>1?` ab Stufe ${s.lvl}`:''):''; }
 export const lockText=r=>r.from==='jannes'?'Zeigt dir ein Jannes':r.from==='shrine'?'Liegt im Schrein der Pagode':r.lvl>0?`Ab Stufe ${r.lvl}`:'Muss gefunden werden';
+const zahl=v=>v.toLocaleString('de-DE');
 export function describe(id,q){ const i=ITEMS[id], out=[]; if(!i) return out;
   if(i.dmg) out.push(`${i.dmg} Schaden`+(i.blast?', explodiert':'')+(i.stun?', betäubt':'')+(i.slow?', macht langsam':'')); if(i.tool) out.push({pick:'Baut Stein und Erz ab',axe:'Fällt Bäume schneller',shovel:'Gräbt Erde schneller'}[i.tool]+(i.tier>1?`, Stufe ${i.tier}`:''));
-  if(i.armor) out.push(`${Math.round(i.armor*100)} % weniger Schaden. Im Rucksack anziehen.`); if(i.food) out.push(`Sättigt um ${i.food/2} Keulen`); if(i.heal) out.push(`Heilt ${i.heal/2} Herzen`);
+  if(i.armor) out.push(`${Math.round(i.armor*100)} % weniger Schaden. Im Rucksack anziehen.`); if(i.food) out.push(`Sättigt: ${zahl(i.food/2)} ${i.food===2?'Keule':'Keulen'}`); if(i.heal) out.push(`Heilt ${zahl(i.heal/2)} Herzen`);
   if(i.buff) out.push(`${BUFFS[i.buff.k].nm}: ${BUFFS[i.buff.k].txt}, ${i.buff.t} Sekunden`); if(i.seed) out.push('Auf Ackerboden säen'); if(i.hoe) out.push('Macht aus Gras Ackerboden'); if(i.water) out.push('Gegossene Pflanzen wachsen schneller'); if(i.rod) out.push('Zum Angeln am Wasser');
   if(i.sickle) out.push('Erntet mehrere Felder auf einmal'); if(i.vehicle) out.push('Auf den Boden stellen und einsteigen'); if(i.trophy) out.push('Beweis für einen großen Sieg');
   const B={torch:'Licht hält Bennis fern',lantern:'Helles Licht, hält Bennis fern',spikes:'Verletzt, wer darüberläuft',scare:'Schützt Felder in der Nähe',chest:'24 Fächer für alle',bed:'Liegen alle im Bett, ist sofort Morgen',pot:'Hier kochst du Gerichte',oven:'Backen und Erz schmelzen',bench:'Hier stellst du Werkzeug her',alchemy:'Hier braust du Tränke'}[id]; if(B) out.push(B); return out; }

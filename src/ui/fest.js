@@ -1,5 +1,6 @@
 /* Das Fest: Abstimmung bei Manni, Anzeige waehrenddessen, Ergebnis, Feuerwerk. */
 import {h,fill,btn,icon,gl,euro,mmss,esc} from './dom.js';
+import {portrait} from './portraits.js';
 import {ACTS,MEDALS,stageOf} from '../../shared/sim/fest.js';
 let G,box,wasst='off',boom=0,act=-1;
 export function festTab(G,w){ const f=G.team.fest, e=G.team.eco, me=f.votes?.includes(G.pid), n=1+G.players.size;
@@ -9,7 +10,7 @@ export function festTab(G,w){ const f=G.team.fest, e=G.team.eco, me=f.votes?.inc
 export function init(g){ G=g; box=h('div.festbar'); G.hud.tc.insertBefore(box,G.hud.tc.children[1]);
   G.listen('fest',draw); G.listen('stop',()=>{ wasst='off'; box.classList.remove('on'); });
   G.ui.define('festend',{titel:'Das ErnteDominiksFest',cls:'wide ende',fest:true,build(w){ const f=w.data, won=f.st==='won', md=[...MEDALS].reverse().find(m=>f.score>=m.s), rows=Object.entries(f.stats||{}).sort((a,b)=>b[1].money-a[1].money), best=(k,min)=>Math.max(...rows.map(r=>r[1][k]))||-1;
-    fill(w.body,h('div.fertig',{class:won?'q3':''},won?h('div.strahl'):null,icon(won?'crown':'junk','riesig'),h('h3',won?'Was für ein Fest!':'Das Fest ist vorbei'),h('p',won?`${f.score.toLocaleString('de-DE')} Punkte, ${md.nm}`:`Die Stimmung war dahin. ${f.score.toLocaleString('de-DE')} Punkte. Morgen könnt ihr es wieder versuchen.`),
+    fill(w.body,h('div.fertig',{class:won?'q3':''},won?h('div.strahl'):null,portrait('dominik',{art:'bust',cls:'riesig'}),h('h3',won?'Was für ein Fest!':'Das Fest ist vorbei'),h('p',won?`${f.score.toLocaleString('de-DE')} Punkte, ${md.nm}`:`Die Stimmung war dahin. ${f.score.toLocaleString('de-DE')} Punkte. Morgen könnt ihr es wieder versuchen.`),
       h('table.werte',h('tr',['','Gäste','Bennis','Einnahmen','Zu Boden'].map(t=>h('th',t))),rows.map(([pid,s])=>h('tr',h('td',esc(s.nm,16)),h('td',{class:s.served===best('served')?'top':''},s.served),h('td',{class:s.kills===best('kills')?'top':''},s.kills),h('td',{class:s.money===best('money')?'top':''},euro(s.money)),h('td',s.downs)))),
       won?h('p.note','Ab jetzt geht es ohne Ende weiter: Baut den Platz aus, bekocht Gäste und feiert noch größere Feste.'):h('p.note','Tipp: Vorgekochte Gerichte in Truhen, Fackeln und Stachelfallen rund um die Bühne.'),h('div.foot',btn(won?'Weiterspielen':'Weiter',()=>G.ui.close(),'big',{'data-focus':''})))); }}); }
 function draw(){ const f=G.team.fest, run=f.st==='run'; box.classList.toggle('on',run);
