@@ -7,7 +7,7 @@ const DEV=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?new URLSearchPara
 export const SERVER=DEV||'wss://erntedominik.manigames.xyz';
 const L=new Map(); let ws=null, sim=null, solo=null, opts=null, closing=false;
 export const on=(t,f)=>{ (L.get(t)||L.set(t,new Set()).get(t)).add(f); };
-const dispatch=m=>{ for(const f of L.get(m.t)||[]) try{ f(m); }catch(e){ console.error(m.t,e); } };
+const dispatch=m=>{ if(m.t==='blocks'){ for(let i=0,l=m.l;i<l.length;i+=4) dispatch({t:'block',x:l[i],y:l[i+1],z:l[i+2],n:l[i+3]}); return; } for(const f of L.get(m.t)||[]) try{ f(m); }catch(e){ console.error(m.t,e); } };
 export const online=()=>!!ws, localSim=()=>sim;
 export function send(m){ if(ws){ if(ws.readyState===1) ws.send(JSON.stringify(m)); } else if(sim) sim.message(1,JSON.parse(JSON.stringify(m))); }
 export function saveSolo(){ if(sim) try{ localStorage.setItem('df_world',JSON.stringify(sim.save())); }catch(e){ console.warn('Speichern fehlgeschlagen',e); } }

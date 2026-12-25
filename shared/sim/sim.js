@@ -5,14 +5,14 @@ import {World} from '../world.js';
 import {B,BLOCKS} from '../data/blocks.js';
 import blocks from './blocks.js'; import drops from './drops.js'; import crops from './crops.js'; import chests from './chests.js';
 import vehicles from './vehicles.js'; import mobs from './mobs.js'; import stations from './stations.js'; import economy from './economy.js';
-import quests from './quests.js'; import orders from './orders.js'; import fest from './fest.js';
+import players from './players.js'; import quests from './quests.js'; import orders from './orders.js'; import fest from './fest.js';
 export const DAYLEN=420, NIGHT=[.62,.95], MAX_PLAYERS=4, SAVE_VERSION=1;
 export const num=(v,lo=-1e6,hi=1e6)=>typeof v==='number'&&v>=lo&&v<=hi;       // NaN faellt durch
 export const int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
 /* Ein System: {name, init(sim), on:{nachrichtentyp(p,msg)}, tick(dt), join(p), leave(p),
    snapshot(p) -> kommt als welcome.sys[name] an, save() -> JSON, load(json)}.
    Jedes ist eine Fabrik ()=>System; erreichbar als sim.sys.<name>. */
-const FACTORIES=[blocks,drops,crops,chests,vehicles,mobs,stations,economy,quests,orders,fest];
+const FACTORIES=[blocks,players,drops,crops,chests,vehicles,mobs,stations,economy,quests,orders,fest];
 export class Sim{
   constructor({send,save=null,seed=20261225}){
     this.world=new World(seed); this.world.seed=seed; this._send=send;
@@ -35,6 +35,10 @@ export class Sim{
     const old=this.world.get(x,y,z); if(!this.world.set(x,y,z,n)) return false;
     this.dirty(); this.broadcast({t:'block',x,y,z,n}); this.emit('block',{x,y,z,n,old,pid}); return true;
   }
+  setBlocks(list,pid=null){                                                     // viele auf einmal: eine Nachricht (net.js macht einzelne daraus)
+    const l=[]; for(const [x,y,z,n] of list){ const old=this.world.get(x,y,z); if(!this.world.set(x,y,z,n)) continue; l.push(x,y,z,n); this.emit('block',{x,y,z,n,old,pid}); }
+    if(l.length){ this.dirty(); this.broadcast({t:'blocks',l}); }
+  }
   join(pid,{name,skin}={}){
     const p={pid,name:String(name||'Spieler '+pid).slice(0,16),skin:int(skin,0,9)?skin:0,...this.world.poi.spawn,yaw:0,pitch:0,hp:20,maxhp:20,food:20,held:null,armor:null,ready:false,state:''};
     this.players.set(pid,p);
@@ -50,7 +54,7 @@ export class Sim{
     if(msg.t==='pos'){
       if(![msg.x,msg.y,msg.z,msg.yaw,msg.pitch,msg.hp].every(v=>num(v))) return;
       const {x,y,z,yaw,pitch,hp}=msg; Object.assign(p,{x,y,z,yaw,pitch,hp,food:num(msg.food,0,20)?msg.food:20,held:typeof msg.held==='string'?msg.held.slice(0,16):null,
-        armor:typeof msg.armor==='string'?msg.armor.slice(0,16):null,skin:int(msg.skin,0,9)?msg.skin:0,state:typeof msg.state==='string'?msg.state.slice(0,12):'',ready:true});
+        armor:typeof msg.armor==='string'?msg.armor.slice(0,16):null,skin:int(msg.skin,0,9)?msg.skin:0,str:!!(msg.fl&1),luck:!!(msg.fl&2),state:typeof msg.state==='string'?msg.state.slice(0,12):'',ready:true});
       return this.broadcast({t:'pos',pid,x,y,z,yaw,pitch,hp,food:p.food,held:p.held,armor:p.armor,skin:p.skin,state:p.state},pid);
     }
     if(msg.t==='relay'){ // rein kosmetisch: Geraeusch, Geste, Ping, Zuruf, Geschoss-Anblick
