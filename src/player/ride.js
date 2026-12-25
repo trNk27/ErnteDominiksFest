@@ -11,14 +11,14 @@ export function update(dt,i){ const r=p.ride; if(!r) return; if(i.pressed.has('e
 export function rideStep(dt,i,jp){
   const r=p.ride,w=G.world,c=VEH[r.kind], v=G.ents.vehicles.get(r.id); p.gliding=false; p.sprinting=p.sneaking=false;
   if(r.seat){ if(!v) return leave(); p.x=v.x; p.y=v.y; p.z=v.z; p.vx=p.vz=0; p.fall=p.y; return; }
-  const wet=p.inWater, b={x:p.x,y:p.y,z:p.z,hw:c.hw,h:c.h,onGround:p.onGround}, stepUp=r.kind==='board'||r.kind==='boat'?1.01:r.kind==='truck'?1.3:0;
+  const wet=p.inWater||r.kind==='boat'&&w.water(p.x,p.y+.05,p.z), b={x:p.x,y:p.y,z:p.z,hw:c.hw,h:c.h,onGround:p.onGround}, stepUp=r.kind==='board'||r.kind==='boat'?1.01:r.kind==='truck'?1.3:0;
   const max=(wet?c.water:c.land)*(p.has('speed')?1.15:1), f=i.move.z, turn=i.move.x; let tx,tz;
   if(r.kind==='glider'&&!p.onGround&&!wet){ // Sinken gibt Fahrt, Ziehen gibt Hoehe
     p.gliding=true; const dive=Math.max(-.5,Math.min(1,-p.pitch*1.3)); r.sp+=((9+dive*13)-r.sp)*Math.min(1,dt*.9); r.vy+=((dive>0?-1.2-dive*8:-1.2+Math.max(0,r.sp-9)*.75*-dive*2)-r.vy)*Math.min(1,dt*2.4); r.yaw=p.yaw; tx=-Math.sin(r.yaw)*r.sp; tz=-Math.cos(r.yaw)*r.sp; p.vy=r.vy; }
   else{ const steer=r.kind==='truck'||r.kind==='boat';
     if(steer){ r.sp+=((f>0?max:f<0?-max*.45:0)-r.sp)*Math.min(1,dt*(f?1.5:.9)); r.yaw-=turn*dt*(r.kind==='truck'?1.9:1.7)*Math.min(1,Math.abs(r.sp)/4+.25*(r.kind==='boat'))*(r.sp<-.5?-1:1); const d=turn*dt*(r.kind==='truck'?1.9:1.7)*Math.min(1,Math.abs(r.sp)/4)*(r.sp<-.5?-1:1); p.yaw-=d; tx=-Math.sin(r.yaw)*r.sp; tz=-Math.cos(r.yaw)*r.sp; const k=Math.min(1,dt*(r.kind==='boat'?2.2:7)); tx=p.vx+(tx-p.vx)*k; tz=p.vz+(tz-p.vz)*k; }
     else{ r.sp+=((f>0?max:f<0?-2:0)-r.sp)*Math.min(1,dt*(f>0?1.7:f<0?4:.35)); r.yaw=p.yaw; const k=Math.min(1,dt*4.5); tx=p.vx+(-Math.sin(p.yaw)*r.sp-p.vx)*k; tz=p.vz+(-Math.cos(p.yaw)*r.sp-p.vz)*k; }
-    if(wet){ const surf=r.kind==='boat'?.72:.2, top=w.water(p.x,p.y+surf,p.z); p.vy+=((top?2.6:-.4)-p.vy)*Math.min(1,dt*7); }
+    if(wet){ const surf=r.kind==='boat'?.3:.2, top=w.water(p.x,p.y+surf,p.z); p.vy+=((top?2.6:-.4)-p.vy)*Math.min(1,dt*7); }
     else{ p.vy-=26*dt; if(jp&&p.onGround&&(r.kind==='board'||r.kind==='glider')){ p.vy=r.kind==='glider'?12.5:8.6; r.vy=p.vy; r.sp=Math.max(r.sp,8); G.sfx('jump',{vol:.4}); } } }
   p.vx=tx; p.vz=tz; const y0=p.y;
   if(r.kind==='truck'&&Math.hypot(tx,tz)>4.5) smash(dt,tx,tz,c);
