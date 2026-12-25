@@ -29,8 +29,8 @@ test('Bot: in den ersten zwei Minuten gekocht und bedient, danach geht es ohne L
   b.craft('plank',4); b.craft('bench'); b.wait(1.5); b.add('bench',-1); const o=r.sim.world.poi.counter; let c={x:Math.floor(o.x)+5,y:0,z:Math.floor(o.z)+5}; c.y=Math.floor(r.sim.world.surfaceY(c.x,c.z)); while(r.sim.world.get(c.x,c.y,c.z)) c.y++; b.go({x:c.x+1.5,y:c.y,z:c.z+.5}); r.sim.message(1,{t:'block',...c,n:B.bench}); b.wait(1.5); assert.equal(cur(r),'a9');
   log.push('Werkbank steht '+T()+' s, Stufe '+e.level); assert.ok(e.level>=2,'Stufe '+e.level); assert.ok(T()<600); t.diagnostic(log.join(' · ')+` · gelaufen ${Math.round(b.walked())} m · ${e.money} €`);
 });
-test('Zwei Bots bedienen gleichzeitig: jeder Gast zahlt einmal, kein Gericht verschwindet',()=>{
+test('Zwei Bots bedienen gleichzeitig: jede Bestellung zahlt einmal, kein Gericht verschwindet',()=>{
   const r=rig(null,2), A=bot(r,1), C=bot(r,2), e=r.sim.sys.economy, o=r.sim.sys.orders; for(const x of [A,C]){ x.go(r.sim.world.poi.counter); x.add('compote',30,2); }
-  let paid=0, served=0; for(let k=0;k<200&&served<14;k++){ A.wait(1); for(const g of o.l.filter(g=>g.st==='wait')){ const res=[A,C].map(x=>x.ask({t:'serve',oid:g.id,item:'compote',q:2},[['compote',1,2]])).filter(a=>a.ok); assert.ok(res.length<=1); for(const a of res){ paid+=a.sum+a.tip; served++; } } }
+  let paid=0, served=0; for(let k=0;k<200&&served<14;k++){ A.wait(1); for(const g of o.l.filter(g=>g.st==='wait')){ const offen=g.want.filter(w=>!w[1]).length, res=[A,C].map(x=>x.ask({t:'serve',oid:g.id,item:'compote',q:2},[['compote',1,2]])).filter(a=>a.ok); assert.ok(res.length<=offen); for(const a of res){ paid+=a.sum+a.tip; served++; } } }
   assert.ok(served>=5,'bedient: '+served); const boni=r.out.filter(([p,m])=>p===1&&m.t==='questDone').reduce((a,[,m])=>a+(m.money||0),0); assert.equal(e.money,paid+boni); assert.equal(A.n('compote')+C.n('compote'),60-served);
 });
