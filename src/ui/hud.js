@@ -57,7 +57,7 @@ export function update(g,dt){ if(!G.running) return; const p=G.player;
   pip(E.hearts,Math.ceil(p.hp*20/p.maxhp)); pip(E.food,Math.ceil(p.food*20/p.maxfood)); E.vig.classList.toggle('low',p.hp>0&&p.hp<=5);
   // Geld laeuft sichtbar hoch
   const m=G.team.eco.money; if(shown!==m){ const d=m-shown; shown=Math.abs(d)<1?m:shown+d*Math.min(1,dt*7); if(Math.abs(m-shown)<.6) shown=m; E.money.textContent=euro(shown); E.money.classList.toggle('up',d>0); }
-  const t=G.target, hint=t?.hint&&!G.ui.isOpen()?String(t.hint):'', act=/^(Rechtsklick|Linksklick|Klick|RMB|LMB)/.exec(hint)?.[1]; if(E.prompt._t!==hint){ E.prompt._t=hint; const L=act==='Linksklick'; fill(E.prompt,hint?[act&&!G.TOUCH?h('i.mouse',{class:L?'l':'r'}):null,hint.replace(/^(Rechtsklick|Linksklick|Klick):\s*/,'')]:null); E.prompt.classList.toggle('on',!!hint); }
+  const t=G.target, hint=t?.hint&&!G.ui.isOpen()?String(t.hint):'', m1=/^(Rechtsklick|Linksklick|Klick|Halten)( halten)?: /.exec(hint), act=m1?.[1], halt=act==='Halten'||m1?.[2]; if(E.prompt._t!==hint){ E.prompt._t=hint; const L=act==='Linksklick'||act==='Halten'; fill(E.prompt,hint?[act&&!G.TOUCH?h('i.mouse',{class:L?'l':'r'}):null,m1?hint.slice(m1[0].length)+(halt?' (halten)':''):hint]:null); E.prompt.classList.toggle('on',!!hint); }
   E.cross.classList.toggle('hot',!!t?.use||t?.kind==='mob');
   if(nachts!==G.night){ if(nachts===false) G.blood?big('Blutmond',[],'Heute kommen viel mehr Bennis als sonst','benni'):big(`Nacht ${G.day}`,[],'Die Bennis kommen. Bleib im Licht.','benni'); nachts=G.night; }
   compass(p); if((slow-=dt)>0) return; slow=.25;
