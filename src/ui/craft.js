@@ -6,7 +6,7 @@ import {BLOCKS} from '../../shared/data/blocks.js';
 import {lockText,where,stationName,describe} from './info.js';
 import {stackMax} from '../core/inventory.js';
 const GRP=[['alle','Alles'],['werk','Werkzeug'],['kampf','Kampf'],['bau','Bauen'],['stoff','Material']];
-const grp=id=>{ const i=ITEMS[id]; return i.tool||i.hoe||i.water||i.rod||i.sickle?'werk':i.dmg||i.armor||i.ranged||id==='arrow'?'kampf':i.block?'bau':'stoff'; };
+const grp=id=>{ const i=ITEMS[id]; return i.tool||i.hoe||i.water||i.rod||i.sickle||i.grapple||i.magnet?'werk':i.dmg||i.armor||i.ranged||i.bait||id==='arrow'?'kampf':i.block?'bau':'stoff'; };
 // Steht in der Naehe eine Werkbank oder ein Ofen?
 export function nearby(G,id){ const p=G.player, X=Math.floor(p.x),Y=Math.floor(p.y),Z=Math.floor(p.z); for(let y=Y-2;y<=Y+3;y++) for(let x=X-5;x<=X+5;x++) for(let z=Z-5;z<=Z+5;z++) if(BLOCKS[G.world.get(x,y,z)].id===id) return true; return false; }
 export const maxCraft=(G,r)=>Math.min(...Object.entries(r.in).map(([i,n])=>Math.floor(G.inv.count(i)/n)));
