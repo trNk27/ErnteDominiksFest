@@ -34,8 +34,11 @@ Wegpfeil, ein Hinweis am Fadenkreuz („Rechtsklick: Kochen“), Herstellen per 
 5. Kein Build, keine CDNs, relative Importe, ES-Module. three.js liegt in `vendor/`.
 6. Handy läuft mit (`G.TOUCH`): Fingerbedienung, sparsame Grafik.
 7. Oberfläche deutsch, kurz, wörtlich. Kommentare deutsch und sparsam: nur das Warum.
-8. Alle Figuren und Gegner sind Klötzchenfiguren mit **gezeichneten** Pixelgesichtern.
-   Die Fotos im Wurzelverzeichnis werden nicht verändert und nicht auf Gegner gelegt.
+8. **Die Fotos der Freunde gehören ins Spiel und müssen sofort erkennbar sein.**
+   Klötzchenfiguren tragen das echte Gesicht (nur Ausschnitt und Größe, die Bildpunkte
+   bleiben unverändert) und die Kleidung vom Foto; Kostüm, Körper und Requisiten
+   machen die Spielarten. Tierhafte Gegner bekommen eine gezeichnete Karikatur.
+   Liebevoll und albern, nie herabsetzend.
 
 ## Aufteilung
 
