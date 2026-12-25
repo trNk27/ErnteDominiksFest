@@ -32,6 +32,8 @@ const active=()=>!G.ui?.isOpen?.()&&!G.player.dead;
 export function update(g,dt){
   const p=G.player; if(!G.running||!G.world) return; G.now+=dt;
   const on=active(), i=on?G.input:NONE; NONE.pressed.clear();
+  // Ein Klick, der kuerzer ist als ein Bild, zaehlt trotzdem
+  for(const k of ['primary','secondary']) if(i.pressed.has(k)) i[k]=true;
   if(!on){ G.input.look.x=G.input.look.y=0; }
   else{ p.yaw=(p.yaw-i.look.x)%(Math.PI*2); p.pitch=clamp(p.pitch-i.look.y,-1.55,1.55); i.look.x=i.look.y=0; if(i.pressed.has('view')) p.view=(p.view+1)%3; }
   // Kleine Schritte, damit Bewegung bei jeder Bildrate gleich ist

@@ -38,7 +38,7 @@ function block(b,id,it,p){
   const up=BLOCKS[G.world.get(c.x,c.y+1,c.z)];
   if(it.hoe&&(d.id==='grass'||d.id==='dirt'||d.id==='mud')&&(!up.n||up.cross&&!up.ripe&&!up.crop)) return act('Acker anlegen'),t.till=true,t;
   if(d.id==='farm'){ if(it.seed&&!up.n) return act(`${it.nm} säen`),t.sow=true,t; if(it.water) return act('Gießen'),t; if(!up.n&&!it.block) t.hint='Acker. Hier wächst, was du säst'; }
-  else if(it.seed) t.hint='Säen geht nur auf Ackerboden. Den macht die Hacke';
+  else if(it.seed&&(d.id==='grass'||d.id==='dirt')) t.hint='Säen geht nur auf Ackerboden. Den macht die Hacke';
   if(it.block){ const pl=placeAt(t,id); if(pl){ t.place=pl; return t; } }
   if(it.vehicle&&b.face[1]===1) return act(`${it.nm} abstellen`),t;
   if(!d.fixed&&tooWeak(d,id)) t.hint=`Dafür brauchst du eine ${toolName(d)}`;

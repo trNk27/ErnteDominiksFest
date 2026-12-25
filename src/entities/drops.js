@@ -11,7 +11,7 @@ export function init(g){ G=g; T=G.THREE; G.ents.drops=D; shade={g:new T.CircleGe
     if(!d) return; D.delete(m.id); d.s.removeFromParent(); if(m.pid){ d.to=m.pid; d.ft=0; fly.push(d); } else d.mesh.removeFromParent(); }); }
 let full=0;
 export function update(g,dt){
-  const p=G.player, ok=p&&G.running&&!p.dead&&!(p.downT>0), R=G.inv.slots.some(s=>s&&ITEMS[s.id].magnet)?7:2.3; full-=dt;
+  const p=G.player, ok=p&&G.running&&!p.dead&&!(p.downT>0), R=G.inv.slots.some(s=>s&&ITEMS[s.id].magnet)?8:3; full-=dt;
   for(const d of D.values()){
     d.age+=dt; d.t+=dt; d.ask-=dt; const dx=p.x-d.x,dy=p.y+.7-d.y,dz=p.z-d.z,l=Math.hypot(dx,dy,dz), wait=d.by===G.pid?1.3:.35;
     if(ok&&l<R&&d.age>wait&&d.ask<=0){ const n=Math.min(d.n,room(d.item,d.q)); if(n>0){ if(l<1.25){ d.ask=1.2; G.net.send(n<d.n?{t:'dropTake',id:d.id,n}:{t:'dropTake',id:d.id}); } else{ const f=Math.min(1,dt*(R>3?7:9)*(1.4-l/R)); d.x+=dx*f; d.y+=dy*f; d.z+=dz*f; d.rest=false; d.vy=0; } } else if(l<1.6&&full<=0){ full=6; p.say('Dein Rucksack ist voll.','schlecht'); } }

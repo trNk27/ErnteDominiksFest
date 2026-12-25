@@ -44,7 +44,7 @@ export default ()=>({name:'drops',
   },
   on:{
     dropNew(p,m){ if(typeof m.item!=='string'||!ITEMS[m.item]?.nm||!int(m.n,1,64)||![m.x,m.y,m.z].every(v=>num(v))||![m.vx,m.vy,m.vz].every(v=>num(v,-12,12))) return;
-      if(Math.hypot(m.x-p.x,m.y-p.y,m.z-p.z)>8) return; this.spawn(m.item,m.n,m.x,m.y,m.z,{vx:m.vx,vy:m.vy,vz:m.vz,q:int(m.q,1,3)?m.q:undefined,by:p.pid}); },
+      if(Math.hypot(m.x-p.x,m.y-p.y,m.z-p.z)>27) return; this.spawn(m.item,m.n,m.x,m.y,m.z,{vx:m.vx,vy:m.vy,vz:m.vz,q:int(m.q,1,3)?m.q:undefined,by:p.pid}); },
     dropTake(p,{id,n}){ const d=this.m.get(id); if(!d||Math.hypot(d.x-p.x,d.y-p.y-.8,d.z-p.z)>9) return;
       if(int(n,1,d.n-1)){ d.n-=n; this.sim.broadcast({t:'dropN',id,n:d.n}); return this.sim.send(p.pid,{t:'dropGone',id:0,pid:p.pid,item:d.item,n,q:d.q}); }
       this.remove(id,p.pid); }
