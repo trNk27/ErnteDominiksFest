@@ -7,7 +7,7 @@ let G; export const setG=g=>{ G=g; };
 export function h(sel,props,...kids){
   const m=sel.match(/^([a-z0-9]*)(.*)$/i), e=document.createElement(m[1]||'div');
   for(const p of m[2].match(/[.#][^.#]+/g)||[]) p[0]==='.'?e.classList.add(p.slice(1)):e.id=p.slice(1);
-  if(props&&(props.nodeType||typeof props!=='object'||Array.isArray(props))){ kids.unshift(props); props=null; }
+  if(props!=null&&(typeof props!=='object'||props.nodeType||Array.isArray(props))){ kids.unshift(props); props=null; }
   for(const k in props||{}){ const v=props[k]; if(v==null||v===false) continue;
     if(k==='style') for(const s in v) s.startsWith('--')?e.style.setProperty(s,v[s]):e.style[s]=v[s];
     else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(k==='class') e.className+=' '+v; else if(k in e&&k!=='list') e[k]=v; else e.setAttribute(k,v===true?'':v); }

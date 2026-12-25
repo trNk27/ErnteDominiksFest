@@ -15,7 +15,7 @@ export function init(g){ G=g; box=h('div.festbar'); G.hud.tc.insertBefore(box,G.
       won?h('p.note','Ab jetzt geht es ohne Ende weiter: Baut den Platz aus, bekocht Gäste und feiert noch größere Feste.'):h('p.note','Tipp: Vorgekochte Gerichte in Truhen, Fackeln und Stachelfallen rund um die Bühne.'),h('div.foot',btn(won?'Weiterspielen':'Weiter',()=>G.ui.close(),'big',{'data-focus':''})))); }}); }
 function draw(){ const f=G.team.fest, run=f.st==='run'; box.classList.toggle('on',run);
   if(run){ if(act!==f.act){ act=f.act; G.hud.big(ACTS[act].nm,[],['Bedient so viele Gäste wie möglich','Beschützt den Festplatz und kocht weiter','Besiegt ihn, bevor die Stimmung kippt'][act]); G.sfx?.('stufe',{vol:.8}); }
-    fill(box,h('b',ACTS[f.act].nm),h('div.bar',{class:f.mood<25?'rot':''},h('i',{style:{width:f.mood+'%'}})),h('span',`Stimmung ${f.mood} · ${f.score.toLocaleString('de-DE')} Punkte · ${mmss(f.t)}`)); }
+    fill(box,h('b',ACTS[f.act].nm),h('div.bar',{class:f.mood<25?'rot':''},h('i',{style:{width:f.mood+'%'}})),h('span',`Stimmung ${f.mood} · ${f.score.toLocaleString('de-DE')} Punkte · ${mmss(f.time)}`)); }
   if((f.st==='won'||f.st==='lost')&&wasst==='run'){ act=-1; const snap={...f}; setTimeout(()=>{ if(G.running) G.ui.open('festend',snap); },f.st==='won'?4200:1200); if(f.st==='won'){ boom=26; G.sfx?.('jubel',{vol:1}); } }
   wasst=f.st; }
 export function update(g,dt){ if(boom<=0||!G.running) return; const n=Math.floor(boom/.45); boom-=dt; if(Math.floor(boom/.45)===n) return; const s=stageOf(G.world.poi), y=(s.y||G.player.y)+12+Math.random()*9, x=s.x+(Math.random()-.5)*34, z=s.z+(Math.random()-.5)*34; G.gfx.fx?.('firework',x,y,z,{col:['#ffd257','#ff6b4a','#7fd36a','#6fc3ff','#ff9ad5'][Math.random()*5|0]}); G.sfx?.('knall',{x,y,z,vol:.8}); }
