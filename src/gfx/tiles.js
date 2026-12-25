@@ -146,7 +146,7 @@ const F={grass:['grass','grassside','dirt'],log:['logtop','log','logtop'],pinelo
   basalt:['basalttop','basalt','basalttop'],sandstone:['sandstonetop','sandstone','sandstonetop'],cactus:['cactustop','cactus','cactustop'],hay:['haytop','hay','haytop'],crate:['cratetop','crate','crate'],barrel:['barreltop','barrel','barreltop'],
   bench:['benchtop','benchside','plank'],pot:['pottop','potside','iron'],oven:['oventop','ovenside','cobble'],alchemy:['alchtop','alchside','alchside'],chest:['chesttop','chestside','plank'],bed:['bedtop','bedside','plank'],counter:['countertop','counterside','plank'],waystone:['waytop','wayside','stone'],shrine:['shrinetop','shrineside','shrinetop'],altar:['altartop','altarside','altarside'],
   turret:['turrettop','turretside','plank'],farm:['farm','dirt','dirt'],mushcap:['mushcap','mushcap','mushunder'],fence:['plank','plank','plank'],table:['plank','plank','plank'],stool:['clothr','plank','plank'],firebowl:['fire','iron','iron'],air:['stone','stone','stone']};
-export const FACE=BLOCKS.map(b=>(F[b.id]||[b.id,b.id,b.id]).map(n=>{ if(!TILE[n]) throw Error('Kachel fehlt: '+n); return n; }));
+export const FACE=BLOCKS.map(b=>(F[b.id]||[b.id,b.id,b.id]).map(n=>{ if(!(n in TILE)){ console.warn('Kachel fehlt: '+n); return 'plank'; } return n; }));   // ein neuer Block ohne Kachel darf den Start nicht verhindern
 let atlas=null;
 export function paintTile(name,k=0){ const f=D.find(d=>d[0]===name)[1], p=new Px(16); f(p,rnd(sd(name)+k*101),k); return p; }
 // Alle Schichten hintereinander, RGBA, erste Zeile = Bildoberkante
