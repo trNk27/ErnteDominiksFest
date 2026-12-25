@@ -2,7 +2,7 @@
    HINTEN anfuegen.  hard  Abbauzeit s · drop  Item · tool pick|axe|shovel ·
    tier  noetige Werkzeugstufe (sonst faellt nichts) · cross gekreuzte Flaechen ·
    pass  begehbar · glass durchsichtig · light 0..15 · use  Bedienung (G.blockUse) ·
-   fixed unzerstoerbar · fluid Wasser/Lava · crop Setzling->Reife */
+   fixed unzerstoerbar · fluid Wasser/Lava · crop Setzling->Reife · form Sondergestalt */
 const D=[
  ['air',{nm:'Luft',pass:1}],
  ['bedrock',{nm:'Grundgestein',fixed:1}],
@@ -44,6 +44,25 @@ for(const [id,nm,drop] of [['dominik','Dominikstrauch','dominik'],['mushroom','P
   D.push(['c_'+id+'1',{nm:nm+' (wächst)',hard:0,drop:seed,cross:1,pass:1,crop:'c_'+id}]);
   D.push(['c_'+id,{nm,hard:0,drop,cross:1,pass:1,ripe:seed}]);
 }
+// Landschaft und Festschmuck (Welt). form: Gestalt fuer die Grafik, sonst voller Wuerfel.
+D.push(
+ ['birchlog',{nm:'Birkenstamm',hard:1.4,drop:'log',tool:'axe'}],['birchleaf',{nm:'Birkenlaub',hard:.25,glass:1}],['goldleaf',{nm:'Herbstlaub',hard:.25,glass:1}],
+ ['swampleaf',{nm:'Sumpflaub',hard:.25,glass:1}],['palmleaf',{nm:'Palmwedel',hard:.25,glass:1}],['palmlog',{nm:'Palmstamm',hard:1.2,drop:'log',tool:'axe'}],
+ ['cobble',{nm:'Feldstein',hard:1.8,drop:'stone',tool:'pick'}],['mosscobble',{nm:'Bemooster Feldstein',hard:1.8,drop:'stone',tool:'pick'}],['stonebrick',{nm:'Mauerstein',hard:2,drop:'stone',tool:'pick'}],
+ ['redsand',{nm:'Roter Sand',hard:.5,drop:'sand',tool:'shovel'}],['terracotta',{nm:'Roter Fels',hard:1.8,drop:'sand',tool:'pick'}],['terrapale',{nm:'Heller Fels',hard:1.8,drop:'sand',tool:'pick'}],
+ ['obsidian',{nm:'Glutglas',hard:5,drop:'stone',tool:'pick',tier:2}],['crystal',{nm:'Frostkristall',hard:1.6,drop:'frost',tool:'pick',tier:1,light:8,glass:1}],
+ ['bone',{nm:'Riesenknochen',hard:1.4}],['mushstem',{nm:'Riesenpilzstiel',hard:.6}],['mushcap',{nm:'Riesenpilzhut',hard:.4,drop:'mushroom'}],
+ ['timber',{nm:'Fachwerk',hard:1.2,drop:'plank',tool:'axe'}],['timberx',{nm:'Fachwerk mit Strebe',hard:1.2,drop:'plank',tool:'axe'}],['plaster',{nm:'Putz',hard:1.2,drop:'plank',tool:'axe'}],
+ ['roofb',{nm:'Schieferdach',hard:1.8,drop:'roof',tool:'pick'}],['roofj',{nm:'Jadeziegel',hard:1.8,drop:'roof',tool:'pick'}],['hay',{nm:'Strohballen',hard:.5,drop:'wheat'}],
+ ['clothr',{nm:'Rotes Tuch',hard:.4}],['clothw',{nm:'Weißes Tuch',hard:.4}],['clothy',{nm:'Gelbes Tuch',hard:.4}],['clothg',{nm:'Grünes Tuch',hard:.4}],['clothb',{nm:'Blaues Tuch',hard:.4}],
+ ['stage',{nm:'Bühnenbretter',hard:1.2,drop:'plank',tool:'axe'}],['dance',{nm:'Tanzboden',hard:1,light:9}],['speaker',{nm:'Lautsprecher',hard:1.2}],['goldblock',{nm:'Festgold',fixed:1}],
+ ['crate',{nm:'Obstkiste',hard:.8,drop:'plank',tool:'axe'}],['barrel',{nm:'Fass',hard:1,drop:'plank',tool:'axe',glass:1,form:'barrel'}],['fence',{nm:'Zaun',hard:.7,drop:'stick',tool:'axe',glass:1,form:'fence'}],
+ ['table',{nm:'Tisch',hard:.7,drop:'plank',tool:'axe',glass:1,form:'table'}],['stool',{nm:'Hocker',hard:.5,drop:'stick',tool:'axe',glass:1,form:'stool'}],['firebowl',{nm:'Feuerschale',hard:1.4,light:15,glass:1,form:'firebowl'}],
+ ['bunting',{nm:'Wimpelkette',hard:0,pass:1,form:'bunting'}],['fairy',{nm:'Lichterkette',hard:0,pass:1,light:11,form:'fairy'}],['banner',{nm:'Festfahne',hard:0,pass:1,form:'banner'}],
+ ['lilypad',{nm:'Seerosenblatt',hard:0,pass:1,form:'flat'}],['redflower',{nm:'Mohnblume',hard:0,cross:1,pass:1}],['blueflower',{nm:'Kornblume',hard:0,cross:1,pass:1}],['tulip',{nm:'Tulpe',hard:0,cross:1,pass:1}],
+ ['fern',{nm:'Farn',hard:0,cross:1,pass:1}],['glowshroom',{nm:'Leuchtpilz',hard:0,drop:'mushroom',cross:1,pass:1,light:9}],['drygrass',{nm:'Trockenes Gras',hard:0,cross:1,pass:1}],
+ ['flag',{nm:'Wegweiser',hard:.5,drop:'stick',cross:1,pass:1}],['cork',{nm:'Rinde',hard:1.2,drop:'log',tool:'axe'}],
+);
 export const BLOCKS=D.map(([id,o],n)=>({id,n,...o}));
 export const B=Object.fromEntries(BLOCKS.map(b=>[b.id,b.n]));      // B.grass -> 2
 export const isSolid=n=>!BLOCKS[n].pass;                           // stoppt Koerper
