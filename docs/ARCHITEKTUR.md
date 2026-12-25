@@ -1,53 +1,74 @@
-# Architektur — Ausbau „Das Fest“
+# ErnteDominiksFest — Entwurf und Architektur
 
-## Leitidee
+## Das Spiel
 
-Ernten → kochen → verkaufen, und zwar **zusammen und mit einem Ziel vor Augen**.
-Wer das Spiel zum ersten Mal öffnet, weiß in jeder Minute, was als Nächstes dran
-ist. Am Ende steht das namensgebende Ereignis: das **ErnteDominiksFest** am
-Manni-Markt — Bestellungen im Akkord, Benni-Wellen von allen Seiten, zum Schluss
-der Benni-König.
+Koop-Klötzchenspiel in Ich-Sicht für 1–4 Spieler: **tags ernten, kochen und Gäste
+bedienen, nachts die Bude gegen die Bennis halten.** Aus einem Klappstuhl am
+leeren Festplatz wird über zehn Ruf-Stufen das ErnteDominiksFest.
 
-Bogen: Tal (Dominiks, Stein) → Dörfer, Pagode, Eisen → vier Regionen mit eigenen
-Zutaten, Gegnern und je einem Boss → Dominit-Ausrüstung → Festmahl → Fest.
+**Ein Tag (7 min).** Morgens Felder ernten, Zutaten sammeln. Kunden kommen den Weg
+herauf, stellen sich an die **Theke** und wünschen ein Gericht (Bild über dem Kopf,
+Geduldsbalken). Passendes Gericht geben → Geld + Ruf, je nach Güte (★1–3) und
+Tempo mehr. Überschuss kauft **Manni** zum Grundpreis; ein Tagesgericht zahlt doppelt.
+Abends wird abgeschlossen, dann kommen die Bennis: Licht hält sie fern, Fallen und
+Waffen auch, Klau-Bennis wollen an die Felder. Wer schlafen will, braucht Betten —
+liegen alle, ist Morgen. Jede 6. Nacht Blutmond.
 
-## Unverrückbar
+**Der Bogen.** Stufe 1–2 Tal, Steinzeug, Topf · 3–4 Dörfer, Eisen, Tiere, Angel ·
+5–8 die vier Regionen mit eigenen Zutaten, Gegnern und je einem Boss, Pagode mit
+Schrein (LSDominik) · 7–9 Dominit, Festmahl · 10 **Das Fest**: Bestellungen im
+Akkord, Benni-Wellen, am Ende der Benni-König. Danach geht es endlos weiter.
+Mit jeder Stufe wird der Festplatz sichtbar größer (`festUpgrade`).
 
-1. **Die alte Welt bleibt stehen.** Innerhalb ±144 ändert sich kein erzeugter
-   Block. `node test/core-world.test.mjs` wacht darüber. Speicherschlüssel
-   (`world3`, `edf_player3`, `edf_slots3`) bleiben; neue Felder sind optional und
-   bekommen beim Laden Vorgaben. Ids sind Speicherformat.
-2. **Ohne Server spielbar.** Jede Mechanik läuft offline wie online. Reine Logik
-   gehört nach `shared/`, Client (offline) und Server benutzen denselben Code.
-3. Nachrichten eines Clients gelten als unzuverlässig: Typ, Größe, Bereich prüfen.
-4. Kein Build-Schritt, keine CDN-Abhängigkeit. Alles relativ importiert.
-5. Am Handy spielbar (`TOUCH`): Bedienung per Finger, sparsame Grafik.
-6. Oberfläche deutsch, kurz, wörtlich. Fotos von Personen (`benni.png`,
-   `manni.png`, …) werden nicht verfremdet; Gegner sind Klötzchenfiguren.
+**Immer klar, was als Nächstes kommt.** Eine geführte Aufgabe oben im Bild mit
+Wegpfeil, ein Hinweis am Fadenkreuz („Rechtsklick: Kochen“), Herstellen per Klick.
 
-## Dateien
+## Regeln
 
-| Bereich | Dateien |
+1. **Eine Simulation.** Alles Gemeinsame steht in `shared/sim/` und läuft online im
+   Durable Object, allein im Browser. Nie Logik doppelt. Der Client zeigt und fragt an.
+2. Dem Spieler (Browser) gehören Rucksack, Leben, Hunger, Position. Alles Umkämpfte
+   (Truhen, Drops, Stationen, Kasse, Bestellungen, Gegner) entscheidet die Simulation.
+3. Client-Nachrichten sind unzuverlässig: mit `num`/`int` prüfen, Mengen deckeln.
+4. Ids und die Reihenfolge in `blocks.js` sind Speicherformat; Neues hinten anfügen.
+5. Kein Build, keine CDNs, relative Importe, ES-Module. three.js liegt in `vendor/`.
+6. Handy läuft mit (`G.TOUCH`): Fingerbedienung, sparsame Grafik.
+7. Oberfläche deutsch, kurz, wörtlich. Kommentare deutsch und sparsam: nur das Warum.
+8. Alle Figuren und Gegner sind Klötzchenfiguren mit **gezeichneten** Pixelgesichtern.
+   Die Fotos im Wurzelverzeichnis werden nicht verändert und nicht auf Gegner gelegt.
+
+## Aufteilung
+
+| Teil | Dateien (nur dieser Teil ändert sie) |
 |---|---|
-| Daten | `shared/items.js`, `shared/economy.js` (Rezepte, Preise, Laden), `shared/world.js` (Blöcke, Gelände, Regionen) |
-| Gemeinsame Logik | `shared/mobs.js` (Gegner), `shared/progress.js` (Ruf, Aufträge, Bestellungen, Fest) |
-| Client | `game.js` (Kern, Verdrahtung), `src/bus.js`, `src/gfx/*`, `src/combat/*`, `src/ui/*` |
-| Server | `party/src/game-server.js` (Verbindung, Ablage), `party/src/mob-director.js`, `party/src/progress-server.js` |
+| **Welt & Grafik** | `shared/world.js`, `shared/worldgen/*`, `src/gfx/*`, `src/audio.js` |
+| **Kampf & Bewegung** | `shared/sim/{mobs,drops,crops,vehicles}.js`, `shared/data/mobs.js`, `src/player/*`, `src/entities/*`, `party/*` |
+| **Wirtschaft & Oberfläche** | `shared/sim/{economy,orders,quests,stations,chests,fest}.js`, `shared/data/{recipes,economy}.js`, `src/ui/*`, `src/core/*`, `index.html` |
+| Gemeinsam (klein halten) | `shared/data/{blocks,items}.js`, `shared/sim/{sim,blocks}.js`, `src/{main,net}.js`, `test/*` |
 
-## Ereignisse (`src/bus.js`, nur Client)
+Die Köpfe der Gerüstdateien beschreiben, was jedes Modul anbieten muss.
 
-`mobKilled{kind,x,y,z}` · `playerHurt{dmg,by}` · `playerDied{}` · `blockBroken{type,x,y,z}` ·
-`blockPlaced{type}` · `pickedUp{id,n}` · `crafted{id,n}` · `cooked{id,n,perfect}` ·
-`sold{id,n,sum}` · `bought{id}` · `planted{id}` · `harvested{type}` · `traded{give}` ·
-`ate{id}` · `biome{id}` · `fished{id}` · `fx{kind,x,y,z,…}` (Partikel, siehe `src/gfx/particles.js`)
+## Ereignisse im Client (`G.emit` / `G.listen`)
 
-## Schnittstellen zwischen den Teilen
+`world{again}` · `sys:<name>` Anfangsstand je System · `start` `stop` `save` · `inv` `sel{sel}` ·
+`join` `leave` · `blockBroken{x,y,z,n}` `blockPlaced{x,y,z,n}` · `playerHurt{dmg,by}` `playerDied` ·
+`crafted{id,n}` `cooked{id,q,n}` `sold{id,n,sum}` `served{id,q,sum}` · `picked{id,n}` ·
+`harvested{id}` `planted{id}` `ate{id}` `fished{id}` · `mobDied{kind,x,y,z,mine}` · `biome{id}` ·
+`level{level}` · `settings{…}`
 
-- `player.armor` (Gegenstands-Id oder null), `player.buffs` (`{k:Restsekunden}`) —
-  gesetzt vom Kampf-Teil, gezeigt von der Oberfläche, in `savePersist` gesichert.
-- `biomeAt`, `BOSS_SPOTS`, `WAYSTONES`, `CORE` aus `shared/world.js`.
-- Server: `this.director` (MobDirector) mit `spawnBoss(kind,x,z)`,
-  `startFestWave(n,{x,z})`, `clearFest()`; er ruft `server.onMobKilled(kind,pid,x,y,z)`.
-  `this.progress` (ProgressServer) mit `handle(msg,pid,connId)`, `tick(dt)`,
-  `snapshot()` und `load(data)`.
-  Offline stehen dieselben Objekte im Client.
+## Nachrichten
+
+Grundstock in `sim.js`/`net.js`: `welcome time block join leave pos relay`. Jedes System
+dokumentiert seine eigenen im Dateikopf. `relay{k,…}` ist rein kosmetisch
+(`sfx`, `emote`, `ping`, `shot`, `fx`).
+
+## Prüfen
+
+```bash
+node --test test/                        # Logik
+python3 -m http.server 8000 &            # Spiel: http://localhost:8000
+node test/boot.test.mjs 8000 bild.png    # Browser, allein
+cd party && npx wrangler dev             # Server (party/.dev.vars: ROOM_PASSWORD=test)
+node test/smoke-test.mjs                 # Server-Grundlagen
+# zu zweit lokal: http://localhost:8000/?server=ws://127.0.0.1:8787
+```
