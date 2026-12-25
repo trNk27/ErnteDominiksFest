@@ -44,6 +44,8 @@ for(const [id,nm,drop] of [['dominik','Dominikstrauch','dominik'],['mushroom','P
   D.push(['c_'+id+'1',{nm:nm+' (wächst)',hard:0,drop:seed,cross:1,pass:1,crop:'c_'+id}]);
   D.push(['c_'+id,{nm,hard:0,drop,cross:1,pass:1,ripe:seed}]);
 }
+// Kampf
+D.push(['turret',{nm:'Ballmaschine',hard:1,drop:'turret',tool:'axe'}]);
 export const BLOCKS=D.map(([id,o],n)=>({id,n,...o}));
 export const B=Object.fromEntries(BLOCKS.map(b=>[b.id,b.n]));      // B.grass -> 2
 export const isSolid=n=>!BLOCKS[n].pass;                           // stoppt Koerper

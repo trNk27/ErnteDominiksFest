@@ -1,10 +1,10 @@
 /* Gegner, Tiere, Wachen, Bosse, Geschosse, Fallen. Verhalten: ai.js, Bosse: bosses.js.
    S->C (10/s, nur was nah ist)
      mobs{l:[id,art,x,y,z,yaw,hp%,zustand,flags, …]}   art = Index in MOBK
-     mobHurt{id,dmg,crit,pid,blk} · mobDead{id,k,x,y,z,pid,how} · hurt{dmg,by,kx,ky,kz,burn,slow}
+     mobHurt{id,dmg,crit,pid,blk,stun} · mobDead{id,k,x,y,z,pid,how} · hurt{dmg,by,m,kx,ky,kz,burn,slow,zone}
      shot{id,k,x,y,z,vx,vy,vz,o,m} shotEnd{id,x,y,z,hit} · tele{k,x,y,z,r,dur,…} Ankuendigung am Boden · zone{id,k,x,y,z,r,t}
      boom{x,y,z,r,k} · fx{k,x,y,z,r,yaw} · say{id,k} · stolen{item,n} · boss{id,kind,nm,hp,max,phase|gone,won} · altarOk{item,n} altarNo{txt}
-   C->S hit{ids,w,crit,ch,dx,dz,r} · blast{x,y,z} · bait{x,y,z} · parry{id} · shear{id} · altar{x,y,z}
+   C->S hit{ids,w,crit,ch,dx,dz,r} · blast{x,y,z} · bait{x,y,z} · parry{id} (Geschoss zurueckschlagen) · guard{id} (perfekt geblockt) · shear{id} · altar{x,y,z}
    API fuer andere Systeme
      spawn(kind,x,z,opt) · spawnBoss(kind,x,z) · bossAlive() · defeated Set
      festWave(n,{x,z}) -> Anzahl · festLeft() · clearFest() · morning() */
@@ -64,7 +64,7 @@ export default ()=>({name:'mobs',
   tele(o){ for(const k in o) if(typeof o[k]==='number') o[k]=r2(o[k]); this.sim.broadcast({t:'tele',...o}); },
   fx(k,x,y,z,r,yaw){ this.sim.broadcast({t:'fx',k,x:r2(x),y:r2(y),z:r2(z),r,yaw}); },
   say(m,k){ this.sim.broadcast({t:'say',id:m.id,k}); },
-  hurt(p,dmg,m,o={}){ if(!this.alive(p)) return; const dx=p.x-m.x,dz=p.z-m.z,d=H(dx,dz)||1,kb=o.kb??4; this.sim.send(p.pid,{t:'hurt',dmg:r2(dmg),by:m.kind||o.by||'',kx:r2(dx/d*kb),ky:o.up||(kb?2.5:0),kz:r2(dz/d*kb),...(o.burn?{burn:o.burn}:{}),...(o.slow?{slow:o.slow}:{}),...(o.zone?{zone:1}:{})}); },
+  hurt(p,dmg,m,o={}){ if(!this.alive(p)) return; const dx=p.x-m.x,dz=p.z-m.z,d=H(dx,dz)||1,kb=o.kb??4; this.sim.send(p.pid,{t:'hurt',dmg:r2(dmg),by:m.kind||o.by||'',m:m.cfg?m.id:0,kx:r2(dx/d*kb),ky:o.up||(kb?2.5:0),kz:r2(dz/d*kb),...(o.burn?{burn:o.burn}:{}),...(o.slow?{slow:o.slow}:{}),...(o.zone?{zone:1}:{})}); },
   // Flaeche: wer drinsteht und nicht hoch genug ist, bekommt es ab (o.h: ab dieser Hoehe verschont).
   area(x,y,z,r,dmg,m,o={}){ let n=0; for(const p of this.sim.players.values()) if(this.alive(p)&&H(p.x-x,p.z-z)<r+.25&&H(p.x-x,p.z-z)>=(o.r2||0)&&p.y-y<(o.h||2.2)&&p.y-y>-3&&los(this.w,x,y+1.2,z,p.x,p.y+1.2,p.z)){ this.hurt(p,dmg,m,o); n++; } return n; },
   cone(m,yaw,r,w,dmg,o={}){ for(const p of this.sim.players.values()) if(this.alive(p)&&H(p.x-m.x,p.z-m.z)<r&&Math.abs(p.y-m.y)<2.4&&Math.abs(angDiff(Math.atan2(-(p.x-m.x),-(p.z-m.z)),yaw))<w&&los(this.w,m.x,m.y+1,m.z,p.x,p.y+1,p.z)) this.hurt(p,dmg,m,o); },
@@ -119,6 +119,7 @@ export default ()=>({name:'mobs',
     bait(p,m){ if(![m.x,m.y,m.z].every(v=>num(v))||this.now<(p.baT||0)||H(m.x-p.x,m.z-p.z)>45) return; p.baT=this.now+1; this.baits.push({x:m.x,y:m.y,z:m.z,t:11}); if(this.baits.length>6) this.baits.shift(); this.zone({k:'bait',x:m.x,y:m.y,z:m.z,r:1.2,t:11}); },
     parry(p,{id}){ const s=this.shots.get(id); if(!s||s.pid||H(s.x-p.x,s.y-p.y-1,s.z-p.z)>6.5) return; const e=this.m.get(s.m), v=Math.max(14,H(s.vx,s.vy,s.vz)*1.3); let dx=-Math.sin(p.yaw),dy=.12,dz=-Math.cos(p.yaw);
       if(e){ dx=e.x-s.x; dy=e.y+e.h*.6-s.y; dz=e.z-s.z; const t=H(dx,dy,dz)/v; dy+=SHOTS[s.k].g*t*t/2; const l=H(dx,dy,dz)||1; dx/=l; dy/=l; dz/=l; } s.vx=dx*v; s.vy=dy*v; s.vz=dz*v; s.pid=p.pid; s.dmg=(s.dmg||3)*2.2; s.life=3; s.bounce=0; this.sendShot(s); },
+    guard(p,{id}){ const m=this.m.get(id); if(!m||H(m.x-p.x,m.z-p.z)>6||this.now<(p.gdT||0)) return; p.gdT=this.now+.4; m.kx+=(m.x-p.x)*2; m.kz+=(m.z-p.z)*2; this.stun(m,1.6); this.sim.broadcast({t:'mobHurt',id,dmg:0,pid:p.pid,stun:1}); },
     shear(p,{id}){ const m=this.m.get(id); if(!m||m.kind!=='sheep'||m.shorn||H(m.x-p.x,m.z-p.z)>6) return; m.shorn=true; m.egg=R(140,200); this.sim.sys.drops.spawn('string',2+(p.luck?1:0),m.x,m.y+.9,m.z); this.say(m,'shear'); },
     altar(p,m){ const no=txt=>this.sim.send(p.pid,{t:'altarNo',txt}); if(!int(m.x,-256,255)||!int(m.y,1,95)||!int(m.z,-256,255)||this.w.get(m.x,m.y,m.z)!==B.altar||H(m.x-p.x,m.z-p.z)>8) return;
       const a=this.arena(m.x,m.z); if(!a) return no('Dieser Altar schweigt.'); if(this.bossAlive()) return no('Ein Boss tobt schon.'); const b=startBoss(this,a.kind,a.x,a.z,a); if(!b) return no('Hier ist kein Platz.'); this.sim.send(p.pid,{t:'altarOk',item:MOBS[a.kind].need,n:3}); }
