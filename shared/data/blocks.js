@@ -63,6 +63,8 @@ D.push(
  ['fern',{nm:'Farn',hard:0,cross:1,pass:1}],['glowshroom',{nm:'Leuchtpilz',hard:0,drop:'mushroom',cross:1,pass:1,light:9}],['drygrass',{nm:'Trockenes Gras',hard:0,cross:1,pass:1}],
  ['flag',{nm:'Wegweiser',hard:.5,drop:'stick',cross:1,pass:1}],['cork',{nm:'Rinde',hard:1.2,drop:'log',tool:'axe'}],
 );
+// Kampf
+D.push(['turret',{nm:'Ballmaschine',hard:1,drop:'turret',tool:'axe'}]);
 export const BLOCKS=D.map(([id,o],n)=>({id,n,...o}));
 export const B=Object.fromEntries(BLOCKS.map(b=>[b.id,b.n]));      // B.grass -> 2
 export const isSolid=n=>!BLOCKS[n].pass;                           // stoppt Koerper

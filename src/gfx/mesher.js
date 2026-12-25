@@ -10,7 +10,7 @@ import {TILE,FACE} from './tiles.js';
 const N=BLOCKS.length, W=48, WW=W*W, RY=H+1;
 const FULL=new Uint8Array(N), OCC=new Uint8Array(N), PASSL=new Uint8Array(N), COST=new Uint8Array(N), LIGHT=new Uint8Array(N), LEAF=new Uint8Array(N), KIND=new Uint8Array(N), MERGE=new Uint8Array(N);
 // Gestalten: 0 nichts 1 Wuerfel 2 Laub 3 Kreuz 4 Wasser 5 Kasten/Sonderform 6 Glas
-const SHAPE={torch:5,lantern:5,pot:5,chest:5,bed:5,cactus:5,bunting:5,fairy:5,banner:5,lilypad:5,fence:5,table:5,stool:5,firebowl:5,barrel:5,c_wheat:5,c_wheat0:5,c_wheat1:5};
+const SHAPE={torch:5,lantern:5,pot:5,chest:5,bed:5,cactus:5,bunting:5,fairy:5,banner:5,lilypad:5,fence:5,table:5,stool:5,firebowl:5,barrel:5,c_wheat:5,c_wheat0:5,c_wheat1:5,fruit:5,c_dominik:5};
 BLOCKS.forEach((b,n)=>{ LIGHT[n]=b.light||0; if(!n){ PASSL[0]=COST[0]=1; return; }
   LEAF[n]=/leaf$|needle|blossom/.test(b.id)?1:0; KIND[n]=b.id==='water'?4:SHAPE[b.id]||(LEAF[n]?2:b.cross?3:b.id==='glass'||b.id==='ice'||b.id==='crystal'?6:1);
   if(b.id==='ice'||b.id==='crystal') KIND[n]=1;
@@ -85,8 +85,12 @@ export function meshChunk(world,cx,cz,fancy=1){
     const sh=(ex,ez)=>{ let f=0; for(const [p,q] of [[0,0],[ex,0],[0,ez],[ex,ez]]){ const n=reg[i+p+q*W]; if(n!==B.water&&(FULL[n]||!n)) f=3; } return f; };
     if(open&&!(FULL[up]&&up!==B.ice)){ const p=[x*16,Y+h,z*16+16,x*16+16,Y+h,z*16+16,x*16+16,Y+h,z*16,x*16,Y+h,z*16], l=light(i+WW)&~(3<<20); L4[0]=l|sh(-1,1)<<20; L4[1]=l|sh(1,1)<<20; L4[2]=l|sh(1,-1)<<20; L4[3]=l|sh(-1,-1)<<20; quad(WA,p,2,dep,L4); }
     for(const d of [0,1,4,5]){ const n=reg[i+DX[d]+DZ[d]*W]; if(n===B.water||FULL[n]) continue; const p=[]; for(const c of CORN[d]) p.push((x+c[0])*16,c[1]?Y+h:Y,(z+c[2])*16); L4.fill(light(i)&~(3<<20)); quad(WA,p,d,dep,L4); } }
+  // Dominik: Wuerfel aus Schale, sein Gesicht auf allen vier Seiten, zwei Blaetter
+  function dom(x,y,z,i,a,h,c,s){ const pl=lay('peel'); L4.fill(light(i)); box(x,y,z,i,a,h,c,a+s,h+s,c+s,[pl,pl,pl],{skip:0b110011}); const g=lay('needle'); box(x,y,z,i,a+(s>>2),h+s,c+(s>>2)+1,a+s-(s>>2)+1,h+s+1,c+s-(s>>2),[g,g,g]); L4.fill(light(i)); const lo=[a,h,c]; for(const d of [0,1,4,5]){ const p=[]; for(const k of CORN[d]) p.push(x*16+lo[0]+k[0]*s,y*16+lo[1]+k[1]*s,z*16+lo[2]+k[2]*s); quad(C,p,d,lay('dface'),L4,UV); } }
   function special(x,y,z,i,b,id){ const f=FT[b], at=(d)=>reg[i+DX[d]+DY[d]*WW+DZ[d]*W], G=GLOW[b];
-    if(id==='torch'){ const t=(lay('torch')|G<<28)>>>0; box(x,y,z,i,7,0,7,9,10,9,[t,t,t],{}); cross(x,y,z,i,'torch',{glow:2,sway:0,jit:0,s:16}); }
+    if(id==='fruit'){ dom(x,y,z,i,3,2,3,10); box(x,y,z,i,7,13,7,9,16,9,[lay('log'),lay('log'),lay('log')]); }
+    else if(id==='c_dominik'){ cross(x,y,z,i,'c_dominik1',{sway:2,jit:0,tint:3}); dom(x,y,z,i,1,5,2,6); dom(x,y,z,i,9,3,8,6); dom(x,y,z,i,3,1,10,5); }
+    else if(id==='torch'){ const t=(lay('torch')|G<<28)>>>0; box(x,y,z,i,7,0,7,9,10,9,[t,t,t],{}); cross(x,y,z,i,'torch',{glow:2,sway:0,jit:0,s:16}); }
     else if(id==='lantern'){ const hang=at(3)===0||KIND[at(3)]===3||BLOCKS[at(3)].pass, wood=[FT[B.obsidian][1],FT[B.obsidian][1],FT[B.obsidian][1]], o=hang&&at(2)?3:0; box(x,y,z,i,4,o,4,12,o+10,12,f,{glow:2}); box(x,y,z,i,3,o+10,3,13,o+11,13,[lay('iron'),lay('iron'),lay('iron')]); if(hang&&at(2)) box(x,y,z,i,7,o+11,7,9,16,9,[lay('iron'),lay('iron'),lay('iron')]); else box(x,y,z,i,6,o+11,6,10,o+13,10,[lay('iron'),lay('iron'),lay('iron')]); }
     else if(id==='pot'){ const I=[lay('iron'),lay('potside'),lay('iron')]; box(x,y,z,i,2,3,2,14,13,14,[lay('pottop'),lay('potside'),lay('iron')]); for(const [a,c] of [[1,1],[13,1],[1,13],[13,13]]) box(x,y,z,i,a,0,c,a+2,5,c+2,I); box(x,y,z,i,1,12,1,15,14,3,I); box(x,y,z,i,1,12,13,15,14,15,I); box(x,y,z,i,1,12,3,3,14,13,I); box(x,y,z,i,13,12,3,15,14,13,I); const m=lay('magma')|1<<28; box(x,y,z,i,4,0,4,12,2,12,[m&0x3ff,m&0x3ff,m&0x3ff],{glow:2}); }
     else if(id==='chest'){ box(x,y,z,i,1,0,1,15,14,15,f); }

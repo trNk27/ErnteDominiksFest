@@ -20,7 +20,7 @@ void main(){ vec3 p,w; uint nI,b; unpack(p,w,nI,b); vO=w; w=bend(w,nI,b); vW=w; 
 const FRAG=`
 precision highp sampler2DArray;
 varying vec3 vW,vO; varying vec2 vUv; varying vec3 vL; flat varying uint vB; flat varying uint vN;
-uniform sampler2DArray uAtlas; uniform sampler2D uTint;`+NRM+SKY+HASH+LIGHT+`
+uniform sampler2DArray uAtlas; uniform sampler2D uTint,uFace;`+NRM+SKY+HASH+LIGHT+`
 void main(){
   if(vW.y<uClip) discard;
   vec3 n=NR[vN]; vec2 base; ivec3 cell;
@@ -35,14 +35,18 @@ void main(){
   if(glow==3u){ uv+=vec2(sin(T*.35+vO.z*.7),cos(T*.3+vO.x*.6))*.35+T*.03; }
   // Kanten der Pixel geglaettet statt flimmernd
   vec2 px=uv*16., fw=max(abs(dx)+abs(dy),1e-5)*16., sm=floor(px)+.5; vec2 q=px-sm; if(max(fw.x,fw.y)<1.) uv=(sm+clamp(q/min(fw,vec2(1.)),-.5+0.,.5)*1.+ (q-clamp(q,-.5+fw*.5,.5-fw*.5))*0.)/16.;
-  vec4 c=textureGrad(uAtlas,vec3(uv,float(lay)),dx,dy);
+  vec4 c; bool face=false;
+  #ifdef CUT
+  face=(vB&255u)==DFACE;
+  #endif
+  if(face) c=texture2D(uFace,vUv); else c=textureGrad(uAtlas,vec3(uv,float(lay)),dx,dy);
   #ifdef CUT
   float lod=max(0.,log2(max(max(fw.x,fw.y),1.))); if(vN>=6u||((vB>>24)&3u)==1u) c.a*=1.+lod*.35; if(c.a<.45) discard;
   #endif
   vec3 al=c.rgb; uint t=(vB>>26)&3u; float big=vn(vO.xz*.09)*.6+vn(vO.xz*.31+7.)*.4;
   if(t==1u||t==2u){ vec3 g=texture2D(uTint,(vO.xz+256.)/512.).rgb*1.62*(.86+big*.28); al=t==1u?al*g:mix(al,al*g,c.a); }
   else if(t==3u){ float k=vn(floor(vO.xz*.16)*3.1+floor(vO.y*.07)); al*=mix(vec3(.80,.90,.86),vec3(1.24,1.12,.86),k); }
-  al*=.955+.06*float(h>>9&3u)/3.+ (big-.5)*.07;
+  if(!face) al*=.955+.06*float(h>>9&3u)/3.+ (big-.5)*.07;
   bool fol=vN>=6u||((vB>>24)&3u)==1u; float ndl=max(dot(n,uSunDir),0.); vec3 V=normalize(vW-uCam); if(fol) ndl=mix(.62,ndl,vN>=6u?.15:.45);
   float d=length(vW-uCam), sh=(ndl>0.&&vL.x>.5&&d<150.)?shadowAt(vW,vN>=6u?vec3(0,.5,0):n):1.;
   vec3 col=al*lit(n,vL.x,vL.y,vL.z,ndl,sh);
@@ -93,8 +97,8 @@ export function init(g){ G=g; group=new THREE.Group(); G.scene.add(group);
   const T=new THREE.DataArrayTexture(paintAtlas(),16,16,NTILE); T.colorSpace=THREE.SRGBColorSpace; T.wrapS=T.wrapT=THREE.RepeatWrapping; T.magFilter=THREE.LinearFilter; T.minFilter=THREE.LinearMipmapLinearFilter; T.generateMipmaps=true; T.anisotropy=G.TOUCH?1:4; T.needsUpdate=true; U.uAtlas.value=T;
   const tint=new Uint8Array(4).fill(120); tint[1]=170; tint[2]=60; setTint(tint,1);
   maskData=new Uint8Array(32*32); const M=new THREE.DataTexture(maskData,32,32,THREE.RedFormat); M.magFilter=M.minFilter=THREE.NearestFilter; M.unpackAlignment=1; M.needsUpdate=true; U.uMask.value=M;
-  const mk=(v,f,o)=>new THREE.ShaderMaterial({uniforms:{...U,...reflU},vertexShader:v,fragmentShader:f,...o}), dn=TILE.dance.i, df={DANCE0:dn+'u',DANCE1:(dn+TILE.dance.v)+'u'};
-  mats.solid=mk(VERT,FRAG,{defines:df}); mats.cut=mk(VERT,FRAG,{defines:{...df,CUT:1},side:THREE.DoubleSide}); mats.water=mk(WVERT,WFRAG,{transparent:true,side:THREE.DoubleSide}); mats.far=mk(FVERT,FFRAG,{});
+  const mk=(v,f,o)=>new THREE.ShaderMaterial({uniforms:{...U,...reflU},vertexShader:v,fragmentShader:f,...o}), dn=TILE.dance.i, df={DANCE0:dn+'u',DANCE1:(dn+TILE.dance.v)+'u',DFACE:TILE.dface.i+'u'};
+  mats.solid=mk(VERT,FRAG,{defines:df}); mats.cut=mk(VERT,FRAG,{defines:{...df,CUT:1},side:THREE.DoubleSide}); mats.water=mk(WVERT,WFRAG,{transparent:true,side:THREE.DoubleSide,depthWrite:true}); mats.far=mk(FVERT,FFRAG,{});
   mats.dsolid=mk(DVERT,DFRAG,{}); mats.dcut=mk(DVERT,DFRAG,{defines:{CUT:1},side:THREE.DoubleSide});
   G.listen('world',reset);
 }
@@ -129,5 +133,8 @@ export function update(g,dt){ if(!G.world||!workers.length&&stats.worker) return
   stats.chunks=chunks.size; stats.pending=want.length-[...chunks.values()].filter(c=>c.on).length; }
 let behind=0; const D=new THREE.Vector3();
 export function remesh(){ for(const k of chunks.keys()) dirty.set(k,1); }
-export const waterVisible=()=>group.children.some(m=>m.userData.water&&m.visible);
+const fr=new THREE.Frustum(), pm=new THREE.Matrix4(), sph=new THREE.Sphere();
+// Ist Wasser in der Naehe im Blick? Nur dann lohnt die Spiegelung.
+export function waterInView(){ const c=G.camera; fr.setFromProjectionMatrix(pm.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)); for(const q of chunks.values()) for(const m of q.meshes) if(m.userData.water){ sph.center.set(q.cx*16+8,25,q.cz*16+8); sph.radius=11; if(sph.center.distanceTo(c.position)<120&&fr.intersectsSphere(sph)) return true; } return false; }
+export function showWater(v){ for(const q of chunks.values()) for(const m of q.meshes) if(m.userData.water) m.visible=v; }
 export const terrainGroup=()=>group;
