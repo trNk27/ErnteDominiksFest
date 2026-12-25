@@ -5,14 +5,14 @@ import {World} from '../world.js';
 import {B,BLOCKS} from '../data/blocks.js';
 import blocks from './blocks.js'; import drops from './drops.js'; import crops from './crops.js'; import chests from './chests.js';
 import vehicles from './vehicles.js'; import mobs from './mobs.js'; import stations from './stations.js'; import economy from './economy.js';
-import players from './players.js'; import quests from './quests.js'; import orders from './orders.js'; import fest from './fest.js';
+import players from './players.js'; import quests from './quests.js'; import orders from './orders.js'; import fest from './fest.js'; import social from './social.js';
 export const DAYLEN=420, NIGHT=[.62,.95], MAX_PLAYERS=4, SAVE_VERSION=1;
 export const num=(v,lo=-1e6,hi=1e6)=>typeof v==='number'&&v>=lo&&v<=hi;       // NaN faellt durch
 export const int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
 /* Ein System: {name, init(sim), on:{nachrichtentyp(p,msg)}, tick(dt), join(p), leave(p),
    snapshot(p) -> kommt als welcome.sys[name] an, save() -> JSON, load(json)}.
    Jedes ist eine Fabrik ()=>System; erreichbar als sim.sys.<name>. */
-const FACTORIES=[blocks,players,drops,crops,chests,vehicles,mobs,stations,economy,quests,orders,fest];
+const FACTORIES=[blocks,players,drops,crops,chests,vehicles,mobs,stations,economy,quests,orders,fest,social];
 export class Sim{
   constructor({send,save=null,seed=20261225}){
     this.world=new World(seed); this.world.seed=seed; this._send=send;
