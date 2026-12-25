@@ -34,7 +34,7 @@ G.start=async o=>{ await net.connect(o); G.running=true; G.emit('start',o); };
 G.stop=()=>{ G.emit('stop'); G.running=false; net.close(); };
 let last=performance.now(), errs=0;
 function step(dt){
-  if(G.running){ G.time+=dt; net.tickSolo(dt); }
+  if(G.running&&!G.paused){ G.time+=dt; net.tickSolo(dt); }
   for(const m of MODS) m.update?.(G,dt);
 }
 function frame(now){ requestAnimationFrame(frame); const dt=Math.min((now-last)/1000,.1); last=now; try{ step(dt); gfx.render(G); }catch(e){ if(++errs<6) console.error(e); } }

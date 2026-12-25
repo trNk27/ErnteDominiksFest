@@ -141,7 +141,7 @@ export const NTILE=L;
 const F={grass:['grass','grassside','dirt'],log:['logtop','log','logtop'],pinelog:['pinelogtop','pinelog','pinelogtop'],cherrylog:['cherrylogtop','cherrylog','cherrylogtop'],deadlog:['deadlogtop','deadlog','deadlogtop'],birchlog:['birchlogtop','birchlog','birchlogtop'],palmlog:['palmlogtop','palmlog','palmlogtop'],
   basalt:['basalttop','basalt','basalttop'],sandstone:['sandstonetop','sandstone','sandstonetop'],cactus:['cactustop','cactus','cactustop'],hay:['haytop','hay','haytop'],crate:['cratetop','crate','crate'],barrel:['barreltop','barrel','barreltop'],
   bench:['benchtop','benchside','plank'],pot:['pottop','potside','iron'],oven:['oventop','ovenside','cobble'],alchemy:['alchtop','alchside','alchside'],chest:['chesttop','chestside','plank'],bed:['bedtop','bedside','plank'],counter:['countertop','counterside','plank'],waystone:['waytop','wayside','stone'],shrine:['shrinetop','shrineside','shrinetop'],altar:['altartop','altarside','altarside'],
-  farm:['farm','dirt','dirt'],mushcap:['mushcap','mushcap','mushunder'],fence:['plank','plank','plank'],table:['plank','plank','plank'],stool:['clothr','plank','plank'],firebowl:['fire','iron','iron'],air:['stone','stone','stone']};
+  turret:['cratetop','iron','plank'],farm:['farm','dirt','dirt'],mushcap:['mushcap','mushcap','mushunder'],fence:['plank','plank','plank'],table:['plank','plank','plank'],stool:['clothr','plank','plank'],firebowl:['fire','iron','iron'],air:['stone','stone','stone']};
 export const FACE=BLOCKS.map(b=>(F[b.id]||[b.id,b.id,b.id]).map(n=>{ if(!TILE[n]) throw Error('Kachel fehlt: '+n); return n; }));
 let atlas=null;
 export function paintTile(name,k=0){ const f=D.find(d=>d[0]===name)[1], p=new Px(16); f(p,rnd(sd(name)+k*101),k); return p; }
