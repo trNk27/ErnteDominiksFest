@@ -4,7 +4,7 @@ import {guestPos,KINDS} from '../../shared/sim/orders.js';
 import {left,ready,serve} from './orders.js';
 import {TRADES} from '../../shared/data/economy.js';
 let G,off=[]; const guests=new Map();
-const RC=()=>G.TOUCH?'':'Rechtsklick: ';
+const RC=()=>'';
 const clear=()=>{ for(const f of off) f(); off=[]; for(const [id,g] of guests){ G.people.remove('gast'+id); g.off(); } guests.clear(); };
 export function init(g){ G=g; G.listen('world',setup); G.listen('stop',clear);
   G.listen('served',m=>{ const o=guests.get(m.oid); if(o&&m.done) o.cheer=G.time+1.6; }); }

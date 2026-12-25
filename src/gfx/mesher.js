@@ -88,7 +88,7 @@ export function meshChunk(world,cx,cz,fancy=1){
   // Dominik: Wuerfel aus Schale, sein Gesicht auf allen vier Seiten, zwei Blaetter
   function dom(x,y,z,i,a,h,c,s){ const pl=lay('peel'); L4.fill(light(i)); box(x,y,z,i,a,h,c,a+s,h+s,c+s,[pl,pl,pl],{skip:0b110011}); const g=lay('needle'); box(x,y,z,i,a+(s>>2),h+s,c+(s>>2)+1,a+s-(s>>2)+1,h+s+1,c+s-(s>>2),[g,g,g]); L4.fill(light(i)); const lo=[a,h,c]; for(const d of [0,1,4,5]){ const p=[]; for(const k of CORN[d]) p.push(x*16+lo[0]+k[0]*s,y*16+lo[1]+k[1]*s,z*16+lo[2]+k[2]*s); quad(C,p,d,lay('dface'),L4,UV); } }
   function special(x,y,z,i,b,id){ const f=FT[b], at=(d)=>reg[i+DX[d]+DY[d]*WW+DZ[d]*W], G=GLOW[b];
-    if(id==='fruit'){ dom(x,y,z,i,3,2,3,10); box(x,y,z,i,7,13,7,9,16,9,[lay('log'),lay('log'),lay('log')]); }
+    if(id==='fruit'){ dom(x,y,z,i,2,1,2,12); box(x,y,z,i,7,14,7,9,16,9,[lay('log'),lay('log'),lay('log')]); }
     else if(id==='c_dominik'){ cross(x,y,z,i,'c_dominik1',{sway:2,jit:0,tint:3}); dom(x,y,z,i,1,5,2,6); dom(x,y,z,i,9,3,8,6); dom(x,y,z,i,3,1,10,5); }
     else if(id==='torch'){ const t=(lay('torch')|G<<28)>>>0; box(x,y,z,i,7,0,7,9,10,9,[t,t,t],{}); cross(x,y,z,i,'torch',{glow:2,sway:0,jit:0,s:16}); }
     else if(id==='lantern'){ const hang=at(3)===0||KIND[at(3)]===3||BLOCKS[at(3)].pass, wood=[FT[B.obsidian][1],FT[B.obsidian][1],FT[B.obsidian][1]], o=hang&&at(2)?3:0; box(x,y,z,i,4,o,4,12,o+10,12,f,{glow:2}); box(x,y,z,i,3,o+10,3,13,o+11,13,[lay('iron'),lay('iron'),lay('iron')]); if(hang&&at(2)) box(x,y,z,i,7,o+11,7,9,16,9,[lay('iron'),lay('iron'),lay('iron')]); else box(x,y,z,i,6,o+11,6,10,o+13,10,[lay('iron'),lay('iron'),lay('iron')]); }
@@ -105,5 +105,7 @@ export function meshChunk(world,cx,cz,fancy=1){
     else if(id==='banner'){ flat(x,y,z,i,1,'banner',{sway:1}); }
     else if(id==='lilypad'){ L4.fill(light(i)); quad(C,[x*16,y*16-1,z*16+16,x*16+16,y*16-1,z*16+16,x*16+16,y*16-1,z*16,x*16,y*16-1,z*16],2,lay('lilypad'),L4); }
     else if(id.startsWith('c_wheat')) for(const m of [3,8,13]){ flat(x,y,z,i,1,id,{at:m,sway:2}); flat(x,y,z,i,0,id,{at:m,sway:2}); } }
-  return {solid:S.take(),cut:C.take(),water:WA.take(),y1:ymax+1};
+  // Lichtquellen dieses Chunks, die frei liegen (fuer Flammen, Funken, Licht auf Figuren)
+  const lamps=[]; for(let z=16;z<32;z++) for(let x=16;x<32;x++) for(let y=1,i=WW+z*W+x;y<=ymax;y++,i+=WW){ const b=reg[i]; if(LIGHT[b]&&lamps.length<480&&(b!==B.lava&&b!==B.magma?PASSL[reg[i+WW]]||PASSL[reg[i+1]]||PASSL[reg[i-1]]||PASSL[reg[i+W]]||PASSL[reg[i-W]]||PASSL[reg[i-WW]]:!reg[i+WW]&&!(h3(x,y,z)&15))) lamps.push(X0+x-16,y,Z0+z-16,b); }
+  return {lamps,solid:S.take(),cut:C.take(),water:WA.take(),y1:ymax+1};
 }

@@ -18,8 +18,10 @@ export const fill=(e,...k)=>{ e.replaceChildren(); return add(e,k); };
 const icons=new Map();
 // Einzelne Dinge bekommen ein eigenes Bild statt des gezeichneten, zum Beispiel der Dominik sein Gesicht.
 export const setIcon=(id,u)=>{ if(u) icons.set(id,u); };
-export const plainIcon=id=>{ try{ return G.gfx.icon(id)||''; }catch(e){ return ''; } };
-export const iconUrl=id=>{ let u=icons.get(id); if(!u){ try{ u=G.gfx.icon(id); }catch(e){ u=''; } if(u) icons.set(id,u); } return u||''; };
+export const plainIcon=id=>{ try{ return G.gfx.icon(id)||spareUrl(id); }catch(e){ return spareUrl(id); } };
+// Ersatz, falls die Grafik (noch) kein Bild liefert
+const spare=new Map(), spareUrl=id=>{ let u=spare.get(id); if(!u){ const c=document.createElement('canvas'); c.width=c.height=40; const x=c.getContext('2d'); x.font='30px serif'; x.textAlign='center'; x.fillText(ITEMS[id]?.ic||'?',20,31); spare.set(id,u=c.toDataURL()); } return u; };
+export const iconUrl=id=>{ let u=icons.get(id); if(!u){ try{ u=G.gfx.icon(id); }catch(e){ u=''; } if(u) icons.set(id,u); } return u||spareUrl(id); };
 export const icon=(id,cls='')=>h('img.ic',{src:iconUrl(id),alt:'',draggable:false,class:cls});
 export const gl=(name,color,cls='')=>h('img.gl',{src:glyph(name,color),alt:'',draggable:false,class:cls});
 export const euro=n=>Math.round(n).toLocaleString('de-DE')+' €';

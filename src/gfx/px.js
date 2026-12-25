@@ -1,6 +1,6 @@
 /* Kleiner Pixelmaler: zeichnet Kacheln (16er) und Bildchen (32er) direkt in Bytes, ohne Canvas,
    damit Texturen ueberall gleich aussehen und nichts nachgeladen werden muss. */
-export const hex=c=>typeof c==='string'?[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16),c.length>7?parseInt(c.slice(7,9),16):255]:c;
+export const hex=c=>typeof c==='string'?c.length===4?[1,2,3].map(i=>parseInt(c[i]+c[i],16)).concat(255):[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16),c.length>7?parseInt(c.slice(7,9),16):255]:c;
 const cl=v=>v<0?0:v>255?255:v;
 // Farbreihe dunkel -> hell; Schatten kippen ins Kuehle, Lichter ins Warme
 export function ramp(c,n=5,s=.5){ c=hex(c); const o=[]; for(let i=0;i<n;i++){ const t=n<2?0:(i/(n-1)-.5)*2*s, k=1+t*(t<0?.75:.55), w=t*14; o.push([cl(c[0]*k+w),cl(c[1]*k+w*.35),cl(c[2]*k-w*.9),255]); } return o; }

@@ -7,7 +7,8 @@ const can=()=>G.running&&!G.ui.isOpen()&&!chatting(); const chatting=()=>documen
 export function lock(){ if(G.TOUCH||!G.running) return; wantLock=true; try{ const p=cv.requestPointerLock?.(); p?.catch?.(()=>{}); }catch(e){} }
 export function release(){ for(const k in K) K[k]=0; M.primary=M.secondary=false; Object.assign(T,{primary:false,secondary:false,jump:false}); if(document.pointerLockElement) document.exitPointerLock(); }
 export const flush=()=>G.input.pressed.clear();
-const press=k=>G.input.pressed.add(k);
+// Ein kurzer Klick kann zwischen zwei Bildern beginnen und enden: er gilt trotzdem ein Bild lang als gehalten.
+const press=k=>{ G.input.pressed.add(k); if(k==='primary'||k==='secondary') G.input[k]=true; };
 const hot={KeyE:()=>G.ui.open('bag'),KeyR:()=>G.player.trip>0?press('dog'):G.ui.open('bag',{tab:'book'}),KeyM:()=>G.ui.open('map'),KeyJ:()=>G.ui.open('quests'),KeyO:()=>G.ui.open('orders'),
   KeyF:()=>press('exit'),KeyV:()=>press('view'),F5:()=>press('view'),KeyZ:()=>G.social.ping(),KeyG:()=>G.social.wheel(true),Enter:()=>G.social.chat(),KeyT:()=>G.social.chat(),KeyP:()=>G.ui.open('pause')};
 export function init(g){ G=g; cv=G.renderer.domElement;
@@ -53,7 +54,7 @@ function pad(dt){ const g=navigator.getGamepads?.()[0]; if(!g||!g.connected) ret
 export function update(G,dt){ const i=G.input, g=pad(dt)||{}, on=can(); if(!on){ i.move.x=i.move.z=0; i.jump=i.sneak=i.sprint=i.primary=i.secondary=false; i.look.x=i.look.y=0; if(!G.ui.isOpen()) for(const k of ['primary','secondary']) i.pressed.delete(k); }
   else { const x=(K.KeyD||0)-(K.KeyA||0)+(K.ArrowRight||0)-(K.ArrowLeft||0)+T.x+(g.x||0), z=(K.KeyW||0)-(K.KeyS||0)+(K.ArrowUp||0)-(K.ArrowDown||0)+T.z+(g.z||0), m=Math.max(1,Math.hypot(x,z)); i.move.x=x/m; i.move.z=z/m;
     i.jump=!!K.Space||T.jump||!!g.jump; i.sprint=!!K.ShiftLeft||!!K.ShiftRight||T.sprint||!!g.sprint; i.sneak=!!K.KeyC||T.sneak||!!g.sneak; i.primary=M.primary||T.primary||!!g.primary; i.secondary=M.secondary||T.secondary||!!g.secondary; }
-  if(box){ box.classList.toggle('on',on); const t=G.target, u=t?.hint||useWord(G), lab=u?String(u).replace(/^.*?:\s*/,''):''; if(P.use._t!==lab){ P.use._t=lab; P.use.lastChild.textContent=lab; P.use.classList.toggle('show',!!lab); }
+  if(box){ box.classList.toggle('on',on); const t=G.target, lab=t?.verb||/^(?:Antippen|Gedrückt halten)[^:]*: (.*)$/.exec(t?.hint||'')?.[1]||useWord(G); if(P.use._t!==lab){ P.use._t=lab; P.use.lastChild.textContent=lab; P.use.classList.toggle('show',!!lab); }
     P.exit.classList.toggle('show',!!G.player?.riding); P.drop.classList.toggle('show',!!G.inv.held()); } }
 import {ITEMS} from '../../shared/data/items.js';
 export const useWord=G=>{ const id=G.inv.heldId(), i=ITEMS[id]; if(!i) return ''; if(i.drink) return 'Trinken'; if(i.food) return G.player.food<G.player.maxfood||i.buff?'Essen':''; if(i.block) return 'Setzen'; if(i.seed) return 'Säen'; if(i.hoe) return 'Hacken'; if(i.throw) return 'Werfen'; if(i.ranged) return 'Schießen'; if(i.rod) return 'Angeln'; if(i.water) return 'Gießen'; if(i.vehicle) return 'Aufstellen'; if(i.armor) return 'Anziehen'; return ''; };

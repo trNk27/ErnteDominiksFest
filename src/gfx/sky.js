@@ -25,7 +25,7 @@ void main(){ vec3 d=normalize(vD); vec3 c=skyCol(d); float up=smoothstep(-.02,.1
 // ---- Wolken
 const CV=`attribute vec4 aS; varying vec3 vW; varying float vL; void main(){ vW=position+modelMatrix[3].xyz; vL=aS.x; gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }`;
 const CF=`varying vec3 vW; varying float vL;`+SKY+`
-void main(){ if(vW.y<uClip) discard; vec3 V=vW-uCam; float d=length(V.xz); float a=.86*(1.-smoothstep(330.,640.,d))*smoothstep(4.,26.,length(V)); if(a<.01) discard; vec3 l=mix(uAmbB*.5+uHor*.42,uAmbA*.7+uSunCol*.44+uHor*.34,vL); l+=uGlow*pow(max(dot(normalize(V),uSun),0.),6.)*.7*(1.-uNight); gl_FragColor=vec4(mix(l,skyCol(normalize(vec3(V.x,max(V.y,8.),V.z))),smoothstep(140.,560.,d)*.72),a);`+OUT+`}`;
+void main(){ if(vW.y<uClip) discard; vec3 V=vW-uCam; float d=length(V.xz); float a=.86*(1.-smoothstep(330.,640.,d))*smoothstep(4.,26.,length(V)); if(a<.01) discard; vec3 l=mix(uAmbA*.55+uHor*.80,uAmbA*.7+uSunCol*.44+uHor*.34,vL); l+=uGlow*pow(max(dot(normalize(V),uSun),0.),6.)*.7*(1.-uNight); gl_FragColor=vec4(mix(l,skyCol(normalize(vec3(V.x,max(V.y,8.),V.z))),smoothstep(140.,560.,d)*.72),a);`+OUT+`}`;
 // ---- Wetter: Teilchen in einem Wuerfel um die Kamera, reine Shaderbewegung
 const PV=`attribute vec4 aR; uniform vec3 uCam,uVel; uniform float uTime,uBox,uSize,uSwirl,uH; uniform vec4 uW; varying float vA; varying float vR; varying float vK;
 void main(){ vec3 b=vec3(uBox,uBox*.62,uBox); vec3 p=aR.xyz*b+uVel*(uTime+aR.w*9.)+vec3(sin(uTime*(.5+aR.w)+aR.x*40.),sin(uTime*(.4+aR.x)+aR.z*30.)*.6,cos(uTime*(.45+aR.z)+aR.y*50.))*uSwirl; p=mod(p-uCam,b)-b*.5; vec3 w=p+uCam; vec4 mv=viewMatrix*vec4(w,1.); float d=length(mv.xyz); vA=smoothstep(uBox*.5,uBox*.3,d)*smoothstep(.3,1.3,d)*step(aR.w,uW.x); vR=aR.w; vK=uTime*(1.+aR.x*2.)+aR.y*40.; gl_PointSize=min(uSize*(.6+aR.w*.8)*uH/d,64.); gl_Position=projectionMatrix*mv; }`;
@@ -37,7 +37,7 @@ const KIND={ // Farben, Tempo, Groesse, Art (0 weich beleuchtet, 1 Glut, 2 Glueh
 let dome,clouds=[],pts,pm,kind='',amt=0,G,span=0;
 export function init(g){ G=g; const quad=new THREE.BufferGeometry(); quad.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));
   dome=new THREE.Mesh(quad,new THREE.ShaderMaterial({uniforms:{...U,...S},vertexShader:SV,fragmentShader:SF,depthWrite:false,depthFunc:THREE.LessEqualDepth})); dome.frustumCulled=false; dome.renderOrder=2.5; G.scene.add(dome);   // nach dem Land: nur sichtbarer Himmel wird gerechnet
-  const N=64,C=14,P=[],A=[],I=[]; const on=(i,j)=>{ i=(i+N)%N; j=(j+N)%N; const v=tn(i,j,8,5,N)*.62+tn(i,j,20,9,N)*.38; return v>.70?2:v>.575?1:0; };
+  const N=64,C=14,P=[],A=[],I=[]; const on=(i,j)=>{ i=(i+N)%N; j=(j+N)%N; const v=tn(i,j,8,5,N)*.62+tn(i,j,20,9,N)*.38; return v>.73?2:v>.635?1:0; };
   const f=(q,l)=>{ const b=P.length/3; P.push(...q.flat()); for(let i=0;i<4;i++) A.push(l,0,0,0); I.push(b,b+1,b+2,b,b+2,b+3); };
   for(let j=0;j<N;j++) for(let i=0;i<N;i++){ const h=on(i,j); if(!h) continue; const x=i*C,z=j*C,X=x+C,Z=z+C,t=h*5; f([[x,t,Z],[X,t,Z],[X,t,z],[x,t,z]],1); f([[x,0,z],[X,0,z],[X,0,Z],[x,0,Z]],.05);
     for(const [a,b,q] of [[1,0,(y0,y1)=>[[X,y0,Z],[X,y0,z],[X,y1,z],[X,y1,Z]]],[-1,0,(y0,y1)=>[[x,y0,z],[x,y0,Z],[x,y1,Z],[x,y1,z]]],[0,1,(y0,y1)=>[[x,y0,Z],[X,y0,Z],[X,y1,Z],[x,y1,Z]]],[0,-1,(y0,y1)=>[[X,y0,z],[x,y0,z],[x,y1,z],[X,y1,z]]]]){ const o=on(i+a,j+b); if(o<h) f(q(o*5,t),a?.55:.68); } }
@@ -49,7 +49,7 @@ const setc=(u,c)=>u.value.setRGB(...c,THREE.LinearSRGBColorSpace);
 export function update(g,dt){ if(!G.world) return; const c=G.camera.position, n=env.night, bio=env.biome;
   const m=S.uMoon.value.copy(U.uSun.value).multiplyScalar(-1); m.z=-Math.abs(m.z)-.25; m.normalize();
   S.uPhase.value=[2.2,1.3,.9,.55,.35,2.2,1.6][G.day%7]; S.uStars.value=n; S.uBlood.value=env.blood; S.uAur.value+=((bio==='schnee'?n*(1-env.blood):n*.12)-S.uAur.value)*Math.min(1,dt*.5);
-  const drift=U.uTime.value*1.6, bx=Math.floor((c.x-drift)/span-.5), bz=Math.floor(c.z/span-.5); for(const m of clouds){ m.position.set((bx+(m.userData.i&1))*span+drift,122,(bz+(m.userData.i>>1))*span); m.visible=G.gfx.clouds!==false&&!env.under; }
+  const drift=U.uTime.value*1.6, bx=Math.floor((c.x-drift)/span-.5), bz=Math.floor(c.z/span-.5); for(const m of clouds){ m.position.set((bx+(m.userData.i&1))*span+drift,138,(bz+(m.userData.i>>1))*span); m.visible=G.gfx.clouds!==false&&!env.under; }
   let k=bio==='schnee'?'schnee':bio==='glut'?'funken':bio==='wueste'?'staub':bio==='sumpf'?(n>.4?'gluehwurm':'sporen'):n>.45?'gluehwurm':nearCherry(c)?'bluete':'pollen'; if(env.blood>.4&&bio!=='schnee') k='blutasche'; if(env.under||c.y<14&&bio!=='glut') k='';
   if(k!==kind){ amt-=dt*1.6; if(amt<=0){ kind=k; amt=0; const q=KIND[k], u=pm.uniforms; if(q){ setc(u.uCa,q.a); setc(u.uCb,q.b); u.uVel.value.set(...q.v); u.uSize.value=q.s; u.uKind.value=q.k; u.uBox.value=q.box; u.uSwirl.value=q.w; pm.blending=q.k===1||q.k===2?THREE.AdditiveBlending:THREE.NormalBlending; } } } else amt=Math.min(1,amt+dt*.7);
   const q=KIND[kind]; pts.visible=!!q&&amt>0; if(q) pm.uniforms.uW.value.x=q.n*amt*(G.TOUCH?.5:1); pm.uniforms.uH.value=G.renderer.domElement.height/(2*Math.tan(G.camera.fov*Math.PI/360)); }
